@@ -314,3 +314,41 @@ assert.equal((read('faq/index.html').match(/<details /g)||[]).length,questions.l
 assert(read('services/case-screening/index.html').includes('consult a specialist colleague informally'));
 assert(read('services/litigation-consulting/index.html').includes('She does not draft legal documents.'));
 console.log('Verified restored biography, scope limits and all',questions.length,'FAQ entries.');
+
+// Structured data: every page shares the practice, person and website, and adds its own nodes.
+import {services as serviceList,site} from './content.mjs';
+let nodes=0;
+for(const file of pageList){
+ const graph=JSON.parse(read(file).match(/application\/ld\+json">(.+?)<\/script>/)[1])['@graph'];
+ const ids=new Set(graph.map(node=>node['@id']));
+ for(const name of ['practice','charlotte','website'])assert(ids.has(site+'/#'+name),file+' '+name);
+ const walk=value=>{
+  if(Array.isArray(value))return value.forEach(walk);
+  if(!value||typeof value!=='object')return;
+  const keys=Object.keys(value);
+  if(keys.length===1&&keys[0]==='@id')assert(ids.has(value['@id']),file+' dangling '+value['@id']);
+  for(const item of Object.values(value)){
+   if(typeof item==='string'&&item.includes('crosbiemedicolegal.com/'))assert(item.startsWith(site+'/')||item.startsWith('ccrosbie@'),item);
+   walk(item);
+  }
+ };
+ graph.forEach(walk);
+ const path='/'+file.replace(/index\.html$/,'');
+ const pageNode=graph.find(node=>node['@id']===site+path+'#webpage');
+ assert(pageNode && pageNode.url===site+path,file);
+ const crumbs=graph.find(node=>node['@type']==='BreadcrumbList');
+ if(path==='/')assert(!crumbs);
+ else assert.equal(crumbs.itemListElement.at(-1).item,site+path,file);
+ const service=serviceList.find(s=>path==='/services/'+s.slug+'/');
+ if(service)assert.equal(graph.find(node=>node['@type']==='Service')?.name,service.title,file);
+ if(path==='/about/')assert(pageNode['@type'].includes('ProfilePage'));
+ if(path==='/faq/'){
+  assert(pageNode['@type'].includes('FAQPage'));
+  assert.equal(pageNode.mainEntity.length,questions.length);
+  for(const q of pageNode.mainEntity)assert(!/[<>]/.test(q.acceptedAnswer.text),q.name);
+ }
+ nodes+=graph.length;
+}
+const sitemap=read('sitemap.xml');
+assert.equal((sitemap.match(/<url>/g)||[]).length,(sitemap.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)||[]).length);
+console.log('Verified',nodes,'structured data nodes across',pageList.length,'pages and a dated sitemap.');

@@ -1,11 +1,17 @@
 import {inquiryPanel,endpoint} from './inquiry-panel.mjs';
 import {conceptPage} from './concept.mjs';
+import {structuredData} from './schema.mjs';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import {services,questions,groups,practice,site,links} from './content.mjs';
 const email=practice.email;
 const base=site;
 const {ubc,pubmed:pub}=links;
 const paths=[];
+// Keep each page's last-modified date in the sitemap until its HTML changes.
+const today=new Date().toLocaleDateString('en-CA');
+const previous=new Map();
+try{for(const [,loc,date] of readFileSync('dist/sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g))previous.set(loc,date)}catch{}
+const lastmod={};
 // Keep the favicon square. Browser chrome can use a different colour scheme than the page.
 const emblem = readFileSync('dist/assets/brand/Crosbie-Emblem.svg','utf8');
 const darkEmblem = readFileSync('dist/assets/brand/Crosbie-Emblem-Dark.svg','utf8');
@@ -50,12 +56,11 @@ const contact=(id='other')=>`<a class="btn" data-draft="${id||'other'}" href="${
 const panel=modal=>inquiryPanel({address,copyButton,lock,mail,line,practice},modal);
 const availability=`<div class="availability"><span class="capacity">${practice.accepting?'Accepting new files':'Ask about availability'}</span><span>Replies ${practice.response}</span></div>`;
 const callout=(id='')=>`<section class="callout"><div class="wrap"><div><h2>${practice.accepting?'Accepting new files':'Discuss your timeline'}</h2><p>Dr. Crosbie replies ${practice.response}. Include the approximate page count and any deadline.</p></div><div class="callout-mail">${contact(id)}</div></div></section>`;
-function page(url,title,desc,body,extra={},call=true){
+function page(url,title,desc,body,call=true){
 const homepage=url==='/';
 paths.push(url);
 const canonical=base+url;
 const serviceId=services.find(s=>url==='/services/'+s.slug+'/')?.id;
-const schema={'@context':'https://schema.org','@type':'ProfessionalService',name:'Crosbie Medico-Legal Consulting',url:base+'/',email,areaServed:['Canada','United States'],founder:{'@type':'Person',name:'Charlotte Crosbie',honorificPrefix:'Dr.',jobTitle:'Emergency physician and medico-legal consultant',sameAs:[ubc]},...extra};
 const head=`<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title><meta name="description" content="${desc}"><link rel="canonical" href="${canonical}"><link rel="icon" type="image/svg+xml" href="/assets/mark.svg?v=cc"><link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/touch-icon.png">
 <meta name="theme-color" content="#123e35"><meta name="referrer" content="strict-origin-when-cross-origin"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website"><meta property="og:url" content="${canonical}"><meta property="og:site_name" content="Crosbie Medico-Legal"><meta property="og:image" content="${base}/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Dr. Charlotte Crosbie, medical malpractice consulting for law firms in Canada and the U.S."><meta property="og:locale" content="en_CA"><meta name="twitter:card" content="summary_large_image">
@@ -93,9 +98,13 @@ const head=`<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><meta 
  window.addEventListener('storage',event=>{if(event.key===key||event.key===null){setting=event.newValue;apply()}});
 })();
 </script>
-<link rel="preload" href="/assets/display.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/style.css?v=review2">${homepage?'<link rel="stylesheet" href="/concept.css?v=guide2">':''}<script type="module" src="/site.js?v=review3"></script><script type="application/ld+json">${JSON.stringify(schema)}</script></head>`;
+<link rel="preload" href="/assets/display.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/style.css?v=review2">${homepage?'<link rel="stylesheet" href="/concept.css?v=guide2">':''}<script type="module" src="/site.js?v=review3"></script><script type="application/ld+json">${structuredData({url,title,description:desc})}</script></head>`;
 mkdirSync('dist'+url,{recursive:true});
-writeFileSync('dist'+url+'index.html',`${head}<body>${header(url,serviceId)}<main id="main">${body}${call?callout(serviceId):''}</main>${footer(serviceId)}${url==='/contact/'?'':panel(true)}</body></html>`);
+const html=`${head}<body>${header(url,serviceId)}<main id="main">${body}${call?callout(serviceId):''}</main>${footer(serviceId)}${url==='/contact/'?'':panel(true)}</body></html>`;
+let before='';
+try{before=readFileSync('dist'+url+'index.html','utf8')}catch{}
+lastmod[url]=before===html && previous.get(canonical) || today;
+writeFileSync('dist'+url+'index.html',html);
 }
 const eyebrow=label=>`<div class="eyebrow">${label}</div>`;
 const simpleHead=(label,h,para)=>`<section class="intro"><div class="wrap">${eyebrow(label)}<h1>${h}</h1><p>${para}</p></div></section>`;
@@ -105,7 +114,7 @@ const faqKeys=['eligibility','specialties','counsel','records','timing','availab
 const acc=(arr,id,linked=false)=>arr.map(([q,a])=>`<details${linked?' id="'+faqKeys[questions.findIndex(pair=>pair[0]===q)]+'"':''}><summary>${q}</summary><p>${a.replaceAll('href="/contact/"','href="'+contactUrl(id)+'"')}</p></details>`).join('');
 const homepageBody=conceptPage({eyebrow,contact,availability,profilePDF,line,icons});
 const homepageDescription='Case screening for plaintiff lawyers, litigation consulting and emergency medicine expert reports for plaintiff and defence counsel in Canada and the United States.';
-page('/','Medical Malpractice Consulting for Lawyers | Dr. Charlotte Crosbie',homepageDescription,homepageBody,{},false);
+page('/','Medical Malpractice Consulting for Lawyers | Dr. Charlotte Crosbie',homepageDescription,homepageBody,false);
 page('/services/','Medico-Legal Services for Counsel | Dr. Charlotte Crosbie','Compare medical malpractice screening, litigation consulting and formal emergency medicine expert opinions for law firms in Canada and the United States.',`
 ${simpleHead('For law firms in Canada and the U.S.','Medico-legal services','Dr. Crosbie reviews potential claims, advises counsel during litigation and provides independent expert opinions in emergency medicine.')}
 ${servicesList}
@@ -167,13 +176,13 @@ page('/contact/','Contact Dr. Crosbie | Medico-Legal Inquiries for Lawyers','Con
     <div class="reach-links"><a class="section-link" href="/faq/#timing">Review timing</a><a class="section-link" href="/faq/#records-location">Sharing records</a></div>
   </div>
 </div>
-</section>`,{},false);
+</section>`,false);
 page('/privacy-policy/','Website Privacy | Crosbie Medico-Legal Consulting','How the website handles inquiries, drafts and checklist selections.',`
 <div class="wrap prose privacy">${eyebrow('Site information')}<h1>Website privacy</h1><h2>Using this website</h2><p>The <a class="inline" href="/resources/">case review checklist</a> operates in your browser. This site does not submit your selections to a case database. If you choose a light or dark theme, this site saves that preference in your browser. Select “Use device theme” in the footer to remove the saved choice. The site’s own code includes no advertising pixels or third-party analytics. The hosting provider may process technical information such as IP addresses and access logs to deliver the site.</p>
 <h2>Contacting Dr. Crosbie</h2><p>${endpoint?'When you select “Send inquiry”, your browser sends your name, email address and chosen service to Formspree, along with any firm or organization name, phone number, file details (jurisdiction, approximate pages and deadline) and message you provide. Those details are optional. Formspree stores a copy and forwards your inquiry to Dr. Crosbie by email. See <a class="inline" href="https://formspree.io/legal/privacy-policy/" rel="noopener">Formspree’s privacy policy</a>. You can also email Dr. Crosbie directly.':'“Open email draft” opens your email application. Review and send the message there. You can also copy the message and address into your preferred email service. The website does not receive a copy of your draft.'} Email providers process messages sent by email.</p><p>Do not send confidential information, patient or party names, or medical records with an initial inquiry. Ask Dr. Crosbie about <a class="inline" href="/faq/#conflict-check">conflicts</a> and agree on a method of transferring records first. An inquiry alone does not confirm an engagement.</p>
 <h2>Access to case records</h2><p>${practice.location} ${practice.handling}</p>
-<h2>Communication preferences</h2><p>Text messages are used only when requested as a preferred way to communicate. Dr. Crosbie does not send marketing texts or share or sell your information to third parties for marketing purposes.</p><p>For questions about your information, contact <a class="inline" href="mailto:${email}">${email}</a>.</p></div>`,{},false);
+<h2>Communication preferences</h2><p>Text messages are used only when requested as a preferred way to communicate. Dr. Crosbie does not send marketing texts or share or sell your information to third parties for marketing purposes.</p><p>For questions about your information, contact <a class="inline" href="mailto:${email}">${email}</a>.</p></div>`,false);
 for(const path of ['/book-online/','/service-page/medical-malpractice-case-evaluation/']){
 mkdirSync('dist'+path,{recursive:true});writeFileSync('dist'+path+'index.html','<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><title>Contact Dr. Crosbie</title><meta http-equiv="refresh" content="0; url=/contact/?service=screening"><link rel="canonical" href="'+base+'/contact/"></head><body><a href="/contact/?service=screening">Discuss a case with Dr. Crosbie</a></body></html>')}
-writeFileSync('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+paths.map(p=>'\n  <url><loc>'+base+p+'</loc></url>').join('')+'\n</urlset>\n');
+writeFileSync('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+paths.map(p=>'\n  <url><loc>'+base+p+'</loc><lastmod>'+lastmod[p]+'</lastmod></url>').join('')+'\n</urlset>\n');
 writeFileSync('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+base+'/sitemap.xml\n');
