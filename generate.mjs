@@ -51,7 +51,21 @@ return `<a href="#main" class="skip">Skip to content</a><header><div class="wrap
 <div class="header-tools">${themeToggle}${action}</div>
 <button class="menu" aria-expanded="false" aria-label="Open menu" aria-controls="navigation"><span></span><span></span></button></div></header>${printBrand}`;
 }
-const footer=id=>`<footer><div class="wrap"><div class="footmain">${brand}<div class="footlinks">${nav.slice(1).map(([raw,label])=>`<a href="${raw}">${label}</a>`).join('')}<a href="${contactUrl(id)}">Contact</a></div>${address('foot-address')}</div><div class="footfine"><span>© <span data-year>${new Date().getFullYear()}</span> Dr. Charlotte Crosbie</span><span>Medico-legal consulting for law firms</span><span class="foot-pref"><button id="auto-theme" type="button" hidden>Use device theme</button><a href="/privacy-policy/">Privacy</a></span></div></div></footer><div id="copy-feedback" role="status" aria-live="polite" aria-atomic="true"></div>`;
+const footerLinks=nav.slice(1).map(([url,label])=>{
+  const text=url==='/about/'?'About<span class="footer-name"> Dr. Crosbie</span>':label;
+  return `<a href="${url}">${text}</a>`;
+}).join('');
+const footer=id=>`<footer><div class="wrap">
+  <div class="footmain">
+    ${brand}
+    <div class="footlinks" role="navigation" aria-label="Footer">${footerLinks}<a href="${contactUrl(id)}">Contact</a></div>
+    ${address('foot-address')}
+  </div>
+  <div class="footfine">
+    <span>© <span data-year>${new Date().getFullYear()}</span> Dr. Charlotte Crosbie</span>
+    <a href="/privacy-policy/">Privacy</a>
+  </div>
+</div></footer><div id="copy-feedback" role="status" aria-live="polite" aria-atomic="true"></div>`;
 const contact=(id='other')=>`<a class="btn" data-draft="${id||'other'}" href="${contactUrl(id)}">${mail}<span>Contact Dr. Crosbie</span></a>`;
 const panel=modal=>inquiryPanel({address,copyButton,lock,mail,line,practice},modal);
 const availability=`<div class="availability"><span class="capacity">${practice.accepting?'Accepting new files':'Ask about availability'}</span><span>Replies ${practice.response}</span></div>`;
@@ -80,7 +94,6 @@ const head=`<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><meta 
    const description=dark?'Switch to light mode':'Switch to dark mode';
    switcher.title=description;
    switcher.setAttribute('aria-label',description);
-   document.getElementById('auto-theme').hidden=!manual;
  }
  function choose(next){
    setting=next;
@@ -90,15 +103,17 @@ const head=`<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><meta 
  apply();
  document.addEventListener('DOMContentLoaded',()=>{
    apply();
-   document.getElementById('theme-switch').addEventListener('click',()=>choose(root.dataset.theme==='dark'?'light':'dark'));
-   document.getElementById('auto-theme').addEventListener('click',()=>choose(null));
+   document.getElementById('theme-switch').addEventListener('click',()=>{
+     const next=root.dataset.theme==='dark'?'light':'dark';
+     choose(next===(device.matches?'dark':'light') ? null : next);
+   });
  });
  device.addEventListener('change',apply);
  window.addEventListener('pageshow',()=>{try{setting=localStorage.getItem(key)}catch{}apply()});
  window.addEventListener('storage',event=>{if(event.key===key||event.key===null){setting=event.newValue;apply()}});
 })();
 </script>
-<link rel="preload" href="/assets/display.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/style.css?v=review2">${homepage?'<link rel="stylesheet" href="/concept.css?v=guide2">':''}<script type="module" src="/site.js?v=review3"></script><script type="application/ld+json">${structuredData({url,title,description:desc})}</script></head>`;
+<link rel="preload" href="/assets/display.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/style.css?v=footer2">${homepage?'<link rel="stylesheet" href="/concept.css?v=guide2">':''}<script type="module" src="/site.js?v=review3"></script><script type="application/ld+json">${structuredData({url,title,description:desc})}</script></head>`;
 mkdirSync('dist'+url,{recursive:true});
 const html=`${head}<body>${header(url,serviceId)}<main id="main">${body}${call?callout(serviceId):''}</main>${footer(serviceId)}${url==='/contact/'?'':panel(true)}</body></html>`;
 let before='';
@@ -178,7 +193,7 @@ page('/contact/','Contact Dr. Crosbie | Medico-Legal Inquiries for Lawyers','Con
 </div>
 </section>`,false);
 page('/privacy-policy/','Website Privacy | Crosbie Medico-Legal Consulting','How the website handles inquiries, drafts and checklist selections.',`
-<div class="wrap prose privacy">${eyebrow('Site information')}<h1>Website privacy</h1><h2>Using this website</h2><p>The <a class="inline" href="/resources/">case review checklist</a> operates in your browser. This site does not submit your selections to a case database. If you choose a light or dark theme, this site saves that preference in your browser. Select “Use device theme” in the footer to remove the saved choice. The site’s own code includes no advertising pixels or third-party analytics. The hosting provider may process technical information such as IP addresses and access logs to deliver the site.</p>
+<div class="wrap prose privacy">${eyebrow('Site information')}<h1>Website privacy</h1><h2>Using this website</h2><p>The <a class="inline" href="/resources/">case review checklist</a> operates in your browser. This site does not submit your selections to a case database. The site follows your device’s light or dark theme by default. If you switch to the other theme, your browser saves that choice. Switching back to your device’s theme clears the saved choice. The site’s own code includes no advertising pixels or third-party analytics. The hosting provider may process technical information such as IP addresses and access logs to deliver the site.</p>
 <h2>Contacting Dr. Crosbie</h2><p>${endpoint?'When you select “Send inquiry”, your browser sends your name, email address and chosen service to Formspree, along with any firm or organization name, phone number, file details (jurisdiction, approximate pages and deadline) and message you provide. Those details are optional. Formspree stores a copy and forwards your inquiry to Dr. Crosbie by email. See <a class="inline" href="https://formspree.io/legal/privacy-policy/" rel="noopener">Formspree’s privacy policy</a>. You can also email Dr. Crosbie directly.':'“Open email draft” opens your email application. Review and send the message there. You can also copy the message and address into your preferred email service. The website does not receive a copy of your draft.'} Email providers process messages sent by email.</p><p>Do not send confidential information, patient or party names, or medical records with an initial inquiry. Ask Dr. Crosbie about <a class="inline" href="/faq/#conflict-check">conflicts</a> and agree on a method of transferring records first. An inquiry alone does not confirm an engagement.</p>
 <h2>Access to case records</h2><p>${practice.location} ${practice.handling}</p>
 <h2>Communication preferences</h2><p>Text messages are used only when requested as a preferred way to communicate. Dr. Crosbie does not send marketing texts or share or sell your information to third parties for marketing purposes.</p><p>For questions about your information, contact <a class="inline" href="mailto:${email}">${email}</a>.</p></div>`,false);

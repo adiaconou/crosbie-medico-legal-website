@@ -17,7 +17,13 @@ for(const file of list){
  }
  assert(page.includes('class="print-brand" src="/assets/brand/Crosbie-Stacked.svg"'),file);
  assert(page.includes('href="/assets/mark.svg?v=cc"'),file);
- assert(page.includes('id="theme-switch"')&&page.includes('id="auto-theme"'),file);
+ assert(page.includes('id="theme-switch"') && !/auto-theme|Use device theme/.test(page),file);
+ const footer=page.split('<footer>')[1].split('</footer>')[0];
+ const links=footer.split('class="footlinks"')[1].split('</div>')[0];
+ assert.deepEqual([...links.matchAll(/href="([^"]+)"/g)].map(m=>m[1].split('?')[0]),
+   ['/services/','/about/','/resources/','/faq/','/contact/'],file);
+ assert(!footer.includes('Medico-legal consulting for law firms'),file);
+ assert(footer.includes('data-year') && footer.includes('href="/privacy-policy/">Privacy</a>'),file);
  assert(page.indexOf('prefers-color-scheme: dark')<page.indexOf('/style.css'));
  assert(page.includes('localStorage.getItem(key)'));
  assert(page.includes('lang="en-CA"') && page.includes('name="description"'));
