@@ -376,7 +376,6 @@ details p a{overflow-wrap:anywhere}
 .inquiry-address .copy-btn:hover{border-color:var(--brass)}
 .compose,.service-email,.draft-buttons,.reach-links{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem 1.55rem}
 .service-email{margin-top:1.6rem}
-.mail-hint,.intro .mail-safety{font-size:.965rem;line-height:1.5;margin-top:.7rem}
 .file-advice{margin-top:1.7rem;padding-top:1.5rem;border-top:1px solid var(--line);max-width:34rem}
 .file-advice p{font-size:1.035rem;line-height:1.56;text-wrap:pretty}
 .file-advice .omit{display:flex;align-items:flex-start;gap:.65rem;font-size:1rem;margin-top:.82rem}

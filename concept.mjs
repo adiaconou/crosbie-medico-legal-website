@@ -22,7 +22,7 @@ const counselComments=testimonials.map(({name,role,excerpt,text})=>`
 
 export function conceptPage({eyebrow,contact,availability,profilePDF,line,icons}){
   return `<section class="counsel-lead"><div class="wrap counsel-layout">
-    <div class="lead-title">${eyebrow('For law firms across Canada')}
+    <div class="lead-title">${eyebrow('For law firms in Canada and the U.S.')}
       <h1>Medical malpractice<br> <em>consulting</em></h1>
     </div>
     <figure class="lead-photo">
@@ -30,7 +30,7 @@ export function conceptPage({eyebrow,contact,availability,profilePDF,line,icons}
       <figcaption><a href="/about/">Dr. Charlotte Crosbie</a><span>JD, MHA, MD, FRCPC, FAAEM</span></figcaption>
     </figure>
     <div class="lead-content">
-      <p>${practice.clinicalPractice} A non-practising lawyer, she screens potential claims for plaintiff firms. She advises plaintiff and defence counsel on medical evidence and prepares independent expert reports in emergency medicine.</p>
+      <p>Dr. Crosbie is an emergency physician and a non-practising lawyer, certified in emergency medicine in Canada and the United States. She screens potential claims for plaintiff firms, advises plaintiff and defence counsel on medical evidence and prepares independent expert reports in emergency medicine.</p>
       ${availability}
       <div class="actions">${contact('intro')}<a class="btn outline" href="#services">View services</a></div>
     </div>
@@ -64,7 +64,7 @@ export function conceptPage({eyebrow,contact,availability,profilePDF,line,icons}
       <div class="qualification-columns">
         <div>
           <h3>Emergency medicine</h3>
-          <p>Dr. Crosbie is certified by the Royal College of Physicians and Surgeons of Canada and the American Board of Emergency Medicine.</p>
+          <p>Dr. Crosbie is certified by the Royal College of Physicians and Surgeons of Canada and the American Board of Emergency Medicine, and is a Fellow of the American Academy of Emergency Medicine. ${practice.clinicalPractice}</p>
         </div>
         <div>
           <h3>Law</h3>
@@ -86,8 +86,7 @@ export function conceptPage({eyebrow,contact,availability,profilePDF,line,icons}
     <div>
       <h2 id="new-file-heading">New file inquiries</h2>
       <p><strong>Include</strong> the service you need, jurisdiction, approximate page count and any deadline, if known.</p>
-      <p><strong>Omit</strong> names, file numbers, medical details and attachments.</p>
-      <p>Dr. Crosbie replies ${practice.response}. She works with you to set a completion date based on the size and scope of the review.</p>
+      <p>Dr. Crosbie bills hourly and replies ${practice.response}. She works with you to set a completion date based on the size and scope of the review.</p>
     </div>
     <div class="file-contact">${contact()}</div>
     <div class="inquiry-links"><a class="section-link" href="/resources/">Case review checklist</a><a class="section-link" href="/faq/">Frequently asked questions</a></div>

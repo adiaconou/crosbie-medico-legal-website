@@ -51,7 +51,7 @@ const footer=id=>`<footer><div class="wrap"><div class="footmain">${brand}<div c
 const contact=(id='other')=>`<a class="btn" data-draft="${id||'other'}" href="${contactUrl(id)}">${mail}<span>Contact Dr. Crosbie</span></a>`;
 const panel=modal=>inquiryPanel({address,copyButton,lock,mail,line,practice},modal);
 const availability=`<div class="availability"><span class="capacity">${practice.accepting?'Accepting new files':'Ask about availability'}</span><span>Replies ${practice.response}</span></div>`;
-const callout=(id='')=>`<section class="callout"><div class="wrap"><div><h2>${practice.accepting?'Accepting new files':'Discuss your timeline'}</h2><p>Dr. Crosbie replies ${practice.response}. Include the approximate page count and any deadline. Please omit names, medical details and attachments.</p></div><div class="callout-mail">${contact(id)}</div></div></section>`;
+const callout=(id='')=>`<section class="callout"><div class="wrap"><div><h2>${practice.accepting?'Accepting new files':'Discuss your timeline'}</h2><p>Dr. Crosbie replies ${practice.response}. Include the approximate page count and any deadline.</p></div><div class="callout-mail">${contact(id)}</div></div></section>`;
 function page(url,title,desc,body,extra={},call=true){
 const homepage=url==='/';
 paths.push(url);
@@ -95,7 +95,7 @@ const head=`<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><meta 
  window.addEventListener('storage',event=>{if(event.key===key||event.key===null){setting=event.newValue;apply()}});
 })();
 </script>
-<link rel="preload" href="/assets/display.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/style.css?v=contact2">${homepage?'<link rel="stylesheet" href="/concept.css?v=guide2">':''}<script type="module" src="/site.js?v=review1"></script><script type="application/ld+json">${JSON.stringify(schema)}</script></head>`;
+<link rel="preload" href="/assets/display.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/style.css?v=review1">${homepage?'<link rel="stylesheet" href="/concept.css?v=guide2">':''}<script type="module" src="/site.js?v=review1"></script><script type="application/ld+json">${JSON.stringify(schema)}</script></head>`;
 mkdirSync('dist'+url,{recursive:true});
 writeFileSync('dist'+url+'index.html',`${head}<body>${header(url,serviceId)}<main id="main">${body}${call?callout(serviceId):''}</main>${footer(serviceId)}${url==='/contact/'?'':panel(true)}</body></html>`);
 }
@@ -106,18 +106,18 @@ const portrait=`<img class="portrait" loading="lazy" width="1204" height="1418" 
 const faqKeys=['eligibility','specialties','counsel','records','timing','availability','email-inquiry','location','fees','advice','specialist-referrals','conflict-check','choosing-a-service','records-location','expert-role','trial-attendance','incomplete-records','screening-findings','discovery-preparation','screening-fees'];
 const acc=(arr,id,linked=false)=>arr.map(([q,a])=>`<details${linked?' id="'+faqKeys[questions.findIndex(pair=>pair[0]===q)]+'"':''}><summary>${q}</summary><p>${a.replaceAll('href="/contact/"','href="'+contactUrl(id)+'"')}</p></details>`).join('');
 const homepageBody=conceptPage({eyebrow,contact,availability,profilePDF,line,icons});
-const homepageDescription='Case screening for plaintiff lawyers, litigation consulting and emergency medicine expert reports for plaintiff and defence counsel across Canada.';
+const homepageDescription='Case screening for plaintiff lawyers, litigation consulting and emergency medicine expert reports for plaintiff and defence counsel in Canada and the United States.';
 page('/','Medical Malpractice Consulting for Lawyers | Dr. Charlotte Crosbie',homepageDescription,homepageBody,{},false);
-page('/services/','Medico-Legal Services for Counsel | Dr. Charlotte Crosbie','Compare medical malpractice screening, litigation consulting and formal emergency medicine expert opinions for Canadian law firms.',`
-${simpleHead('For law firms across Canada','Medico-legal services','Dr. Crosbie reviews potential claims, advises counsel during litigation and provides independent expert opinions in emergency medicine.')}
+page('/services/','Medico-Legal Services for Counsel | Dr. Charlotte Crosbie','Compare medical malpractice screening, litigation consulting and formal emergency medicine expert opinions for law firms in Canada and the United States.',`
+${simpleHead('For law firms in Canada and the U.S.','Medico-legal services','Dr. Crosbie reviews potential claims, advises counsel during litigation and provides independent expert opinions in emergency medicine.')}
 ${servicesList}
 <section class="wash"><div class="wrap service-followup"><div id="specialist-referrals"><h2>Specialist referrals</h2><p>${practice.referralNote} Referrals are not offered separately.</p></div><div><h2>Before sending records</h2><p>Use the <a class="inline" href="/resources/">case review checklist</a> to prepare an inquiry. Ask Dr. Crosbie about <a class="inline" href="/faq/#conflict-check">checking for conflicts</a> before sharing identifying information.</p></div></div></section>`);
 for(const [i,s] of services.entries()){
 page('/services/'+s.slug+'/',s.meta+' | Dr. Charlotte Crosbie',s.short,`
-<section class="intro"><div class="wrap">${eyebrow('<a href="/services/">All services</a>')}<h1>${s.title}</h1><p>${s.intro}</p><div class="service-email">${contact(s.id)}</div><p class="mail-safety">Please omit names, file numbers, medical details and attachments.</p></div></section>
+<section class="intro"><div class="wrap">${eyebrow('<a href="/services/">All services</a>')}<h1>${s.title}</h1><p>${s.intro}</p><div class="service-email">${contact(s.id)}</div></div></section>
 <div class="wrap body-grid"><article class="prose">${s.sections.map(([t,p])=>`<h2>${t}</h2><p>${p}</p>`).join('')}
 <div class="example"><small>${s.note[0]}</small><p>${s.note[1]}</p><a class="section-link" href="${s.note[3]}">${s.note[2]}</a></div></article>
-<aside><div class="symbol">${icons[i]}</div><h2>At a glance</h2><h3>Who it’s for</h3><p>${s.who}</p>${s.id==='expert'?`<h3>Clinical practice</h3><p>${practice.clinicalPractice} <a href="/about/" class="inline">View qualifications</a></p>`:''}<h3>First inquiry</h3><p>${s.request} Omit names, file numbers, medical details and attachments.</p><div class="aside-links"><a href="/resources/" class="section-link">Case review checklist</a><a href="/contact/?service=cv" class="section-link">Request CV and fees</a></div></aside></div>
+<aside><div class="symbol">${icons[i]}</div><h2>At a glance</h2><h3>Who it’s for</h3><p>${s.who}</p>${s.id==='expert'?`<h3>Clinical practice</h3><p>${practice.clinicalPractice} <a href="/about/" class="inline">View qualifications</a></p>`:''}<h3>First inquiry</h3><p>${s.request}</p><h3>Fees</h3><p>Billed hourly. Ask for an estimate in your first inquiry.</p><div class="aside-links"><a href="/resources/" class="section-link">Case review checklist</a><a href="/contact/?service=cv" class="section-link">Request CV and fees</a></div></aside></div>
 <section class="wash"><div class="wrap duo"><div class="related"><h2>Related questions</h2><a href="/faq/" class="section-link">All frequently asked questions</a></div><div>${acc(s.faq.map(n=>questions[n]),s.id)}</div></div></section>`);
 }
 page('/about/','Dr. Charlotte Crosbie | Emergency Physician and Medico-Legal Consultant','Meet Dr. Crosbie, a Canadian-trained emergency physician, educator and non-practising lawyer consulting on medical malpractice files.',`
@@ -128,7 +128,7 @@ page('/about/','Dr. Charlotte Crosbie | Emergency Physician and Medico-Legal Con
 <div class="wrap body-grid"><article class="prose"><h2>From law to emergency medicine</h2>
 <p>Dr. Crosbie earned her Juris Doctor from Dalhousie University’s Schulich School of Law in Halifax in 2011, alongside a Master of Health Administration. She studied health law and medical malpractice and received the George O. Forsyth Essay Prize for Excellence in Legal Research and Writing and the Alistair Fraser Scholarship in Law.</p>
 <p>She articled with Stewart McKelvey in Halifax from 2011 to 2012 and was called to the Nova Scotia Bar in 2012.</p>
-<p>She returned to Dalhousie to study medicine, earning her MD in 2016 and receiving the Society for Academic Emergency Medicine Award for Excellence in Emergency Medicine. She completed her five-year emergency medicine training through the University of British Columbia at Vancouver General Hospital. She received Royal College certification in June 2021. She is also certified by the American Board of Emergency Medicine.</p>
+<p>She returned to Dalhousie to study medicine, earning her MD in 2016 and receiving the Society for Academic Emergency Medicine Award for Excellence in Emergency Medicine. She completed her five-year emergency medicine training through the University of British Columbia at Vancouver General Hospital. She received Royal College certification in June 2021. She is also certified by the American Board of Emergency Medicine and is a Fellow of the American Academy of Emergency Medicine.</p>
 <h2>Teaching and research</h2>
 <p>Dr. Crosbie is a clinical assistant professor in UBC’s Department of Emergency Medicine and serves on the clinical faculty in the Department of Emergency Medicine at the University of Washington School of Medicine.</p>
 <p>At UBC, she designed the medico-legal curricula for junior and senior residents in the Royal College emergency medicine program. She has also presented on medico-legal topics at grand rounds.</p>
@@ -137,14 +137,14 @@ page('/about/','Dr. Charlotte Crosbie | Emergency Physician and Medico-Legal Con
 <h2>Approach to file review</h2>
 <p>Dr. Crosbie has worked in quaternary care hospitals and in settings with fewer resources. That experience informs her assessment of how access to care and local resources may affect the standard of care.</p>
 <p>She communicates directly with counsel and considers the strengths and weaknesses of the claim from both the plaintiff’s and the defence’s perspectives.</p></article>
-<aside><h2>Qualifications</h2><h3>Emergency medicine</h3><p>Royal College of Physicians and Surgeons of Canada<br><br>American Board of Emergency Medicine</p><h3>Medicine</h3><p>MD, Dalhousie University</p><h3>Law and administration</h3><p>JD and MHA, Dalhousie University</p><p>Called to the Nova Scotia Bar in 2012. Non-practising.</p><div class="aside-links"><a class="section-link" href="/services/">Medico-legal services</a><a class="section-link" href="/#comments-heading">Comments from counsel</a></div></aside></div>`);
+<aside><h2>Qualifications</h2><h3>Emergency medicine</h3><p>Royal College of Physicians and Surgeons of Canada<br><br>American Board of Emergency Medicine<br><br>Fellow, American Academy of Emergency Medicine</p><h3>Medicine</h3><p>MD, Dalhousie University</p><h3>Law and administration</h3><p>JD and MHA, Dalhousie University</p><p>Called to the Nova Scotia Bar in 2012. Non-practising.</p><div class="aside-links"><a class="section-link" href="/services/">Medico-legal services</a><a class="section-link" href="/#comments-heading">Comments from counsel</a></div></aside></div>`);
 const faqSections=[
   ['availability-and-fees','Availability and fees','Fees and timing',[5,4,8,19,7]],
   ['services-and-scope','Services and scope','Services and scope',[12,2,1,17,18,10,9]],
   ['expert-reports','Expert reports and testimony','Expert reports',[14,15]],
   ['preparing-a-file','Preparing a file','Preparing a file',[0,6,11,13,16,3]]
 ];
-page('/faq/','Frequently Asked Questions for Lawyers | Dr. Charlotte Crosbie','Answers on eligibility, medical records, fees, deadlines and expert reports for Canadian malpractice lawyers.',`
+page('/faq/','Frequently Asked Questions for Lawyers | Dr. Charlotte Crosbie','Answers on eligibility, medical records, fees, deadlines and expert reports for malpractice lawyers in Canada and the U.S.',`
 <section class="intro faq-intro"><div class="wrap">${eyebrow('FAQ')}<h1>Questions from counsel</h1>
 <ul class="faq-topics" aria-label="FAQ topics" role="list">${faqSections.map(([id,,short])=>`<li><a class="section-link" href="#${id}">${short}</a></li>`).join('')}</ul>
 </div></section>
@@ -155,7 +155,7 @@ page('/resources/','Medical Malpractice Case Review Checklist for Counsel | Dr. 
 <div class="actions">${contact()}<button class="textlink" id="reset" hidden>Reset checklist</button></div></article>
 <aside><h2>For your team</h2><p>Review Dr. Crosbie’s <a href="/about/" class="inline">qualifications</a> and <a class="inline" href="/services/">compare services</a> with the lawyer handling the file.</p><a class="textlink" href="/contact/?service=cv">Request CV and fees</a><h3>Privacy reminder</h3><p>Use the initial inquiry for scope and timing only. Ask about <a class="inline" href="/faq/#conflict-check">conflicts</a> and confirm <a class="inline" href="/faq/#records-location">where records may be accessed and stored</a> before transfer.</p></aside></div>`);
 
-page('/contact/','Contact Dr. Crosbie | Medico-Legal Inquiries for Lawyers','Contact Dr. Charlotte Crosbie about a file, availability, a CV or fees. Please omit patient information.',`
+page('/contact/','Contact Dr. Crosbie | Medico-Legal Inquiries for Lawyers','Contact Dr. Charlotte Crosbie, emergency physician and medico-legal consultant, about a file, availability, a CV or fees. Replies '+practice.response+'.',`
 <section class="contact-hero">
 <div class="wrap reach">
   <div class="contact-intro">

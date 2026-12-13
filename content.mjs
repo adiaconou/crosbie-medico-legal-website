@@ -8,16 +8,17 @@ export const practice={
   clinicalPractice:'Dr. Crosbie practises emergency medicine primarily in Seattle, with periodic shifts in Vancouver, British Columbia.',
   appointments:'She is a clinical assistant professor in UBC’s Department of Emergency Medicine and serves on the clinical faculty in emergency medicine at the University of Washington.',
   eligibility:'Dr. Crosbie works with law firms and other organizations representing plaintiffs or defendants. She does not accept requests directly from patients or families.',
-  screeningBilling:'Yes. Screening is billable even if Dr. Crosbie concludes that the claim is unlikely to be viable. This includes the time spent reviewing the records and explaining her findings. Please contact her directly about fees.',
+  fees:'Dr. Crosbie bills hourly. For an estimate, include the service, jurisdiction, approximate page count and any deadline.',
+  screeningBilling:'Yes. Screening is billed hourly, even if Dr. Crosbie concludes that the claim is unlikely to be viable. This includes the time spent reviewing the records and explaining her findings.',
   serviceArea:'She consults with firms across Canada and in all U.S. states by phone or video. Records can be shared electronically once you have agreed on a transfer method.',
   records:'A complete set of relevant records is preferable. A detail that seems unrelated at first may change the assessment. Flag any missing records and agree on a transfer method with Dr. Crosbie before sending documents.',
-  consultingArea:'She consults with law firms across Canada by phone and video.',
-  location:'Based in Seattle, Dr. Crosbie works with law firms across Canada by phone and video.',
+  consultingArea:'She consults with law firms across Canada and the United States by phone and video.',
+  location:'Based in Seattle, Dr. Crosbie works with law firms across Canada and the United States by phone and video.',
   handling:'If your firm requires records to stay in Canada, mention that in your first inquiry. Confirm where records may be accessed and stored with Dr. Crosbie before sending any identifying information or documents.',
   role:'A screening or consultation does not commit Dr. Crosbie to a later expert role. If you may need a report or testimony on the same file, raise that before the initial review. Dr. Crosbie considers each request individually and limits formal opinions to emergency medicine.',
   attendance:'Ask Dr. Crosbie directly about her experience in a particular court and her availability to testify. Include the jurisdiction, hearing or trial date and whether attendance would be in person or by video. She considers requests for testimony on a case-by-case basis.',
   findings:'Dr. Crosbie usually discusses her findings with counsel by phone and provides a written summary. She assesses whether the available medical evidence supports the claim. A formal expert report is a separate request.',
-  incomplete:'You can enquire while records are outstanding. Flag the gaps without sending documents. Dr. Crosbie can review the material available to her. A complete record is preferable. Additional records may change the assessment.',
+  incomplete:'You can inquire while records are outstanding. Flag the gaps without sending documents. Dr. Crosbie can review the material available to her. A complete record is preferable. Additional records may change the assessment.',
   review:'Timing depends on the size of the file and the scope of the review. Dr. Crosbie will work with you to agree on a completion date that meets your needs.'
 };
 export const services=[
@@ -33,7 +34,7 @@ sections:[
 ['Prepare for examination','Dr. Crosbie helps counsel prepare questions for discovery, direct examination and cross-examination. She can explain the medical terminology behind a question and help counsel identify the information they need from a witness.'],
 ['Revisit the evidence as it changes','Dr. Crosbie can discuss unexpected medical issues as they arise, assess new evidence and help counsel focus on the key medical questions for mediation or trial. If the file calls for another opinion, she can refer counsel to a specialist. For a formal emergency medicine opinion, see <a class="inline" href="/services/emergency-medicine-expert-reports/">expert reports and testimony</a>.']],
 note:['Preparing for discovery','Dr. Crosbie offers flexible scheduling for phone or video consultations. Include your preparation dates and any deadlines in your inquiry.','Arranging a preparation call','/faq/#discovery-preparation'],who:'Plaintiff and defence counsel working on an active file.',request:'Include your side, the jurisdiction, stage of litigation, estimated page count and next deadline.',faq:[18,4,14,11]},
-{slug:'emergency-medicine-expert-reports',id:'expert',title:'Expert reports and testimony',meta:'Emergency Medicine Expert Witness and Reports in Canada',short:'Independent emergency medicine opinions and testimony for plaintiff and defence counsel.',intro:'Dr. Crosbie considers requests for independent expert reports and testimony in emergency medicine from both plaintiff and defence counsel across Canada.',question:'Do we need a formal emergency medicine opinion?',answer:'Request an independent report or testimony on emergency care. Dr. Crosbie considers each request individually.',
+{slug:'emergency-medicine-expert-reports',id:'expert',title:'Expert reports and testimony',meta:'Emergency Medicine Expert Witness and Reports in Canada and the U.S.',short:'Independent emergency medicine opinions and testimony for plaintiff and defence counsel.',intro:'Dr. Crosbie considers requests for independent expert reports and testimony in emergency medicine from both plaintiff and defence counsel in Canada and the United States.',question:'Do we need a formal emergency medicine opinion?',answer:'Request an independent report or testimony on emergency care. Dr. Crosbie considers each request individually.',
 sections:[
 ['Is the question within emergency medicine?','Dr. Crosbie limits formal expert opinions to emergency medicine. If the file involves several specialties, she can identify questions that require a different expert and refer counsel to a specialist colleague.'],
 ['An independent assessment','Dr. Crosbie assesses the evidence independently, regardless of which party requests the opinion. Her experience in both large referral hospitals and settings with fewer resources informs her assessment of the care available in each setting.'],
@@ -49,21 +50,21 @@ export const questions=[
 ['Is Dr. Crosbie accepting new files?',`${practice.accepting?'Yes. Dr. Crosbie is currently accepting new files.':'Please check with Dr. Crosbie about new files.'} She replies to inquiries ${practice.response}. For a review, she will confirm the completion date with you separately.`],
 ['How do I contact Dr. Crosbie?','Email <a href="mailto:ccrosbie@crosbiemedicolegal.com" class="inline">ccrosbie@crosbiemedicolegal.com</a> or <a class="inline" href="/contact/">start an inquiry</a> with the service, jurisdiction and timing. Omit names, file numbers, medical details and attachments. Ask Dr. Crosbie about conflicts and how to transfer records before sharing a file.'],
 ['Where does Dr. Crosbie practise and offer consultations?',`${practice.clinicalPractice} ${practice.serviceArea} Please include the jurisdiction when asking about a file.`],
-['How do I ask about a CV or fees?','<a class="inline" href="/contact/?service=cv">Contact Dr. Crosbie</a> to request a CV or ask about fees for the work you have in mind. For an estimate, include the approximate page count and any deadline. You can also <a class="inline" href="/assets/charlotte-crosbie-profile.pdf">download the one-page professional profile</a> to share with your team.'],
+['How are fees charged, and how do I request a CV?',practice.fees+' <a class="inline" href="/contact/?service=cv">Contact Dr. Crosbie</a> to request an estimate or a current CV. You can also <a class="inline" href="/assets/charlotte-crosbie-profile.pdf">download the one-page professional profile</a> to share with your team.'],
 ['Does Dr. Crosbie provide legal advice?','No. She is a non-practising lawyer and provides medical consulting. She can review the medical accuracy of draft materials and help counsel prepare questions. She does not represent parties or draft legal documents.'],
 ['Can I request a specialist referral without a file review?',practice.referralScope],
-['How do we arrange a conflict check?', 'Start with a <a class="inline" href="/contact/">brief inquiry</a> about scope and timing. Please omit names, file numbers, medical details and attachments. Ask Dr. Crosbie what she needs to check for conflicts and how to provide it. Agree on a transfer method before sending records.'],
+['How do we arrange a conflict check?', 'Start with a <a class="inline" href="/contact/">brief inquiry</a> about scope and timing. Ask Dr. Crosbie what she needs to check for conflicts and how to provide it. Agree on a transfer method before sending records.'],
 ['Which service fits our file?', 'For a potential plaintiff claim, start with a preliminary screening. For help with existing litigation, ask about consulting. For an independent opinion on emergency care, ask about an expert report or testimony. <a class="inline" href="/services/">Compare the three services</a>.'],
 ['Can our records stay in Canada?',`${practice.location} ${practice.handling}`],
 ['Could Dr. Crosbie act as an expert after screening or consulting?',practice.role],
 ['How do we check trial availability and prior testimony experience?',practice.attendance],
-['Can we enquire with incomplete records?',practice.incomplete],
+['Can we inquire with incomplete records?',practice.incomplete],
 ['What will we receive after screening?',practice.findings],
 ['Can we arrange a call to prepare for discovery?', 'Dr. Crosbie offers flexible scheduling for phone or video calls to prepare for discovery or a deposition. Include the litigation stage and the dates for preparation and questioning in your inquiry. If you need written questions or comments on draft materials, agree on the scope and format with her in advance.'],
 ['Is screening billable if the claim is unlikely to be viable?',practice.screeningBilling]
 ];
 export const groups=[
-['Before you enquire',[
+['Before you inquire',[
 'Choose a preliminary screening, litigation consultation or emergency medicine opinion.',
 'Note the jurisdiction, side represented and stage of the matter.',
 'Estimate the volume of records and identify the date you need a response or report.']],

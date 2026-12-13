@@ -67,8 +67,10 @@ for(const file of ['index.html','contact/index.html','faq/index.html']){
  const page=read(file);
  assert(page.includes(practice.response),file);
  if(practice.accepting)assert(/accepting new files/i.test(page),file);
- assert(!/\$\s*\d|billed hourly|hourly rate|flat fee/i.test(page),file);
+ assert(!/\$\s*\d|flat fee/i.test(page),file);
 }
+assert(read('faq/index.html').includes(practice.fees));
+for(const slug of routing.keys())assert(read('services/'+slug+'/index.html').includes('Billed hourly'),slug);
 assert(contact.includes('href="/faq/#timing"') && read('faq/index.html').includes(practice.review));
 assert(contact.includes('href="/faq/#records-location"'));
 assert.equal((contact.match(/<form /g)||[]).length,1);
@@ -113,7 +115,7 @@ for(const file of ['index.html','about/index.html','faq/index.html','services/em
  const main=read(file).split('<main id="main">')[1].split('</main>')[0];
  assert(main.includes(practice.clinicalPractice),file+' missing clinical practice locations');
 }
-// Clinical locations appear once in the introduction. This section lists the credentials.
+// Clinical locations appear once on the homepage, in the qualifications section.
 assert.equal(mainHome.split(practice.clinicalPractice).length,2);
 assert(qualifications.includes('certified by the Royal College'));
 assert.equal((summary.match(/class="service-title"><svg aria-hidden="true"/g)||[]).length,3);
@@ -152,7 +154,8 @@ assert(concept.includes('id="comment-reader"'));
 console.log('Verified three original testimonials, author assignments and verbatim excerpts.');
 for(const href of ['/about/','/assets/charlotte-crosbie-profile.pdf','/contact/?service=cv'])assert(qualifications.includes('href="'+href+'"'),href);
 const hero=mainHome.split('</section>')[0];
-assert(hero.includes(practice.clinicalPractice));
+assert(!hero.includes('Seattle') && hero.includes('non-practising lawyer') && hero.includes('Canada and the United States'));
+assert(qualifications.includes(practice.clinicalPractice) && qualifications.includes('American Academy of Emergency Medicine'));
 assert(hero.includes('class="btn outline" href="#services">View services'));
 assert(!hero.includes('id="guide-open"') && !hero.includes('Ask about the practice'));
 assert(!hero.includes(practice.email) && !hero.includes('data-copy="address"'));
