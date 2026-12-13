@@ -1,4 +1,4 @@
-import {draftInquiry, inquiryType, emailDraft, messageWithContact, canDeliver, submitInquiry} from './inquiry.js?v=review1';
+import {composeInquiry, inquiryType, emailDraft, canDeliver, submitInquiry} from './inquiry.js?v=review2';
 
 const byId = id => document.getElementById(id);
 const menu = document.querySelector('.menu');
@@ -41,7 +41,7 @@ document.querySelectorAll('[data-copy]').forEach(button=>{
     byId(kind);
   button.addEventListener('click',async()=>{
     try {
-      const text=kind==='message' ? messageWithContact(field.value,contactDetails()) : field.value ?? field.textContent;
+      const text=kind==='message' ? composeInquiry(fields()).message : field.value ?? field.textContent;
       await navigator.clipboard.writeText(text);
       button.classList.add('copied');
       announce(({address:'Email address',subject:'Subject',message:'Message'})[kind]+' copied');
@@ -62,12 +62,15 @@ document.querySelectorAll('[data-copy]').forEach(button=>{
 const form=byId('inquiry');
 const dialog=byId('contact-dialog');
 const reply=byId('reply-email');
-const organization=byId('reply-organization');
-const phone=byId('reply-phone');
-function contactDetails(){
-  return {organization:organization.value.trim(),phone:phone.value.trim()};
-}
+const nameField=byId('reply-name');
+const service=byId('inquiry-service');
 const message=byId('message');
+const inputs={name:nameField,organization:byId('reply-organization'),phone:byId('reply-phone'),
+  jurisdiction:byId('file-jurisdiction'),pages:byId('file-pages'),deadline:byId('file-deadline'),message};
+function fields(){
+  const values=Object.fromEntries(Object.entries(inputs).map(([key,field])=>[key,field.value.trim()]));
+  return {...values,service:inquiryType(service.value),email:reply.value.trim(),website:byId('website').value};
+}
 const submit=byId('send-inquiry');
 const submitText=submit.querySelector('span');
 const deliveryStatus=byId('delivery-status');
@@ -80,14 +83,13 @@ const direct=preview || canDeliver(endpoint);
 const sent=byId('inquiry-sent');
 const copyMessage=form.querySelector('[data-copy="message"]');
 const label=preview?'Preview inquiry':direct?'Send inquiry':'Open email draft';
-let draft;
 let busy=false;
 let fallback=false;
 let lastService='other';
 
 function setSending(sending){
-  busy=submit.disabled=sending;
-  for(const field of [reply,organization,phone,message])field.readOnly=sending;
+  busy=submit.disabled=service.disabled=sending;
+  for(const field of [reply,...Object.values(inputs)])field.readOnly=sending;
   if(sending)form.setAttribute('aria-busy','true');
   else form.removeAttribute('aria-busy');
   submitText.textContent=sending?'Sending…':label;
@@ -96,16 +98,16 @@ function status(text){
   deliveryStatus.hidden=!text;
   deliveryStatus.textContent=text;
 }
-function showDraft(service){
+function untouched(){
+  return Object.values(inputs).every(field=>!field.value.trim());
+}
+// A link names the service. Keep the visitor's own choice once they have started typing.
+function showDraft(linkService){
   if(busy)return;
-  const edited=draft && message.value!==draft.message;
-  // Keep the visitor's own wording when closing and reopening an unfinished inquiry.
-  if(!edited){
-    lastService=inquiryType(service);
-    draft=draftInquiry(lastService);
-    message.value=draft.message;
-    message.setCustomValidity('');
-    message.scrollTop=0;
+  const type=inquiryType(linkService);
+  if(type!=='other' || untouched()){
+    lastService=type;
+    service.value=type;
   }
   form.hidden=false;
   sent.hidden=true;
@@ -113,7 +115,6 @@ function showDraft(service){
 }
 function resetForm(){
   form.reset();
-  draft=null;
   fallback=false;
   copyMessage.hidden=direct;
   submitText.textContent=label;
@@ -121,18 +122,20 @@ function resetForm(){
   showDraft(lastService);
 }
 function mail(){
-  return emailDraft(email,draft.subject,messageWithContact(message.value.trim(),contactDetails()));
+  const {subject,message:body}=composeInquiry(fields());
+  return emailDraft(email,subject,body);
 }
 byId('preview-label').hidden=!preview;
 byId('reply-field').hidden=!direct;
 reply.disabled=!direct;
 if(preview){
-  reply.autocomplete=organization.autocomplete=phone.autocomplete='off';
+  for(const field of [reply,...Object.values(inputs)])field.autocomplete='off';
   reply.defaultValue='lawyer@example.com';
+  nameField.defaultValue='Example Lawyer';
 }
 lastService=inquiryType(params.get('service'));
 resetForm();
-byId('new-inquiry').addEventListener('click',()=>{resetForm();reply.focus()});
+byId('new-inquiry').addEventListener('click',()=>{resetForm();nameField.focus()});
 if(dialog && typeof dialog.showModal==='function'){
   for(const link of document.querySelectorAll('a[href^="/contact/"]'))link.setAttribute('aria-haspopup','dialog');
   document.addEventListener('click',event=>{
@@ -143,7 +146,7 @@ if(dialog && typeof dialog.showModal==='function'){
     showDraft(new URL(link.href).searchParams.get('service'));
     dialog.showModal();
     dialog.scrollTop=0;
-    if(direct && !matchMedia('(pointer:coarse)').matches)reply.focus({preventScroll:true});
+    if(!matchMedia('(pointer:coarse)').matches)nameField.focus({preventScroll:true});
   });
   byId('contact-close').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',e=>{
@@ -152,19 +155,19 @@ if(dialog && typeof dialog.showModal==='function'){
     if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();
   });
 }
-message.addEventListener('input',()=>message.setCustomValidity(''));
+nameField.addEventListener('input',()=>nameField.setCustomValidity(''));
 reply.addEventListener('input',()=>reply.setCustomValidity(''));
 form.addEventListener('submit',async event=>{
   event.preventDefault();
   if(busy || form.hidden || byId('website').value)return;
+  if(!nameField.value.trim()){
+    nameField.setCustomValidity('Please enter your name.');
+    nameField.reportValidity();
+    return;
+  }
   if(direct && !fallback && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reply.value.trim())){
     reply.setCustomValidity('Enter a valid email address, including the domain.');
     reply.reportValidity();
-    return;
-  }
-  if(!message.value.trim()){
-    message.setCustomValidity('Please include a message.');
-    message.reportValidity();
     return;
   }
   if(preview){
@@ -179,13 +182,11 @@ form.addEventListener('submit',async event=>{
   }
   status('');
   setSending(true);
-  const result=await submitInquiry(endpoint,{email:reply.value.trim(),...contactDetails(),message:message.value.trim(),
-    subject:draft.subject,website:byId('website').value});
+  const result=await submitInquiry(endpoint,fields());
   setSending(false);
   if(result==='accepted'){
     form.hidden=true;
     form.reset();
-    draft=null;
     sent.hidden=false;
     if(!dialog||dialog.open)sent.focus();
   }else{

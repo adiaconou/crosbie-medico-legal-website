@@ -212,9 +212,10 @@ for(const file of pageList){
 }
 console.log('Checked',fragments,'fragment links, all home links and inquiry selections.');
 
-import {draftInquiry, drafts, emailDraft, inquiryType} from './dist/inquiry.js';
+import {composeInquiry, drafts, serviceOrder, emailDraft, inquiryType} from './dist/inquiry.js';
 const addresses=['other','intro','screening','consulting','expert','cv'];
 assert.deepEqual(Object.keys(drafts),addresses);
+assert.deepEqual([...serviceOrder].sort(),[...addresses].sort());
 function readEmail(href){
  const url=new URL(href.replaceAll('&amp;','&'));
  assert.equal(url.protocol,'mailto:');
@@ -225,32 +226,30 @@ function readEmail(href){
  assert(subject.length>4);
  assert(!/[\r\n]/.test(subject));
  assert(body.startsWith('Dear Dr. Crosbie,\n\n'));
- assert(body.split(/\s+/).length<=30);
  assert(!/\[|\]|attachment|medical record|patient name|file number|conflict check/i.test(body));
  return {subject,body};
 }
 for(const id of addresses){
- const intent=inquiryType(id);
- assert.equal(intent,id);
- const draft=draftInquiry(id);
- assert.deepEqual(draftInquiry(intent),draft);
-
+ assert.equal(inquiryType(id),id);
+ const draft=composeInquiry({service:id});
  const {subject,body}=readEmail(emailDraft(practice.email,draft.subject,draft.message));
- assert.equal(subject,draft.subject);
+ assert.equal(subject,drafts[id].subject);
  assert.equal(body,draft.message);
-
+ assert(body.includes(drafts[id].request) && body.endsWith('Service: '+drafts[id].label),id);
+ assert(body.split(/\s+/).length<=35,id);
 }
 for(const id of [null,'','bad','__proto__','constructor','expert&cc=other','referral']){
- assert.deepEqual(draftInquiry(id),draftInquiry('other'));
-
+ assert.deepEqual(composeInquiry({service:id}),composeInquiry({service:'other'}));
 }
-const intro=draftInquiry('intro');
-assert(!/case|file|fees|rates|record|CV|attachment/i.test(intro.message));
-assert(intro.message.includes('medico-legal practice') && intro.message.includes('brief call'));
+const full=composeInquiry({service:'screening',name:'Jane Smith',organization:'Smith LLP',phone:'604 555 0100',
+ jurisdiction:'British Columbia',pages:'800',deadline:'30 April',message:'Emergency department discharge.'}).message;
+assert.equal(full,['Dear Dr. Crosbie,',drafts.screening.request,'Emergency department discharge.',
+ 'Service: Case screening\nJurisdiction: British Columbia\nApproximate pages: 800\nDeadline: 30 April',
+ 'Jane Smith\nSmith LLP\n604 555 0100'].join('\n\n'));
+assert(drafts.intro.request.includes('medico-legal practice') && drafts.intro.request.includes('brief call'));
 assert(contact.includes('id="draft"') && contact.includes('autocomplete="email"'));
-const cvOnly=draftInquiry('cv');
-assert(cvOnly.message.includes('CV') && cvOnly.message.includes('fees'));
-assert(!/pages|timing|testimony|file|defence|plaintiff/.test(cvOnly.message));
+assert(drafts.cv.request.includes('CV') && drafts.cv.request.includes('fees'));
+const cvOnly={message:drafts.cv.request};
 const byPage=new Map([...routing.entries()].map(([slug,service])=>['services/'+slug+'/index.html',service]));
 let draftsChecked=0;
 for(const file of pageList){
@@ -264,7 +263,12 @@ for(const file of pageList){
  assert(!src.includes('type="file"'));
  const inquiry=src.match(/<form id="inquiry"[^>]*>([\s\S]*?)<\/form>/)[1];
  const fields=[...inquiry.matchAll(/<(?:input|textarea) [^>]+>/g)].map(match=>match[0]);
- assert.deepEqual(fields.filter(field=>field.includes('required')).map(field=>field.match(/id="([^"]+)"/)[1]),['reply-email','message']);
+ assert.deepEqual(fields.filter(field=>field.includes('required')).map(field=>field.match(/id="([^"]+)"/)[1]),['reply-name','reply-email']);
+ assert(fields.find(field=>field.includes('id="reply-name"')).includes('autocomplete="name"'),file);
+ const options=[...inquiry.split('<select id="inquiry-service">')[1].split('</select>')[0].matchAll(/<option value="([^"]+)">/g)].map(m=>m[1]);
+ assert.deepEqual(options,serviceOrder,file);
+ for(const id of ['file-jurisdiction','file-pages','file-deadline'])assert(inquiry.includes('<label for="'+id+'">'),file+' '+id);
+ assert(inquiry.includes('About the file <span>(optional)</span>') && inquiry.includes('Message <span>(optional)</span>'),file);
  for(const [id,type,autocomplete] of [['reply-organization','text','organization'],['reply-phone','tel','tel']]){
    const input=fields.find(field=>field.includes('id="'+id+'"'));
    assert(input.includes('type="'+type+'"') && input.includes('autocomplete="'+autocomplete+'"'),file);
@@ -280,7 +284,7 @@ for(const file of pageList){
 assert(read('site.js').includes("form.addEventListener('submit'"));
 assert(read('site.js').includes('dialog.showModal()'));
 assert(!fs.existsSync('dist/sizes.html'));
-console.log('Verified',draftsChecked,'contextual inquiry links, six templates, a field-free first screen and safe fallback for unknown links.');
+console.log('Verified',draftsChecked,'contextual inquiry links, six services, the name and file detail fields and safe fallback for unknown links.');
 assert(read('services/case-screening/index.html').includes(practice.findings));
 assert(read('faq/index.html').includes(practice.handling));
 for(const file of ['concept.js'])assert(!/fetch|XMLHttpRequest|sendBeacon|WebSocket/.test(read(file)));

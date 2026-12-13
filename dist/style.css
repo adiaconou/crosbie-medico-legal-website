@@ -465,12 +465,16 @@ body:has(#contact-dialog[open]){overflow:hidden}
 .optional-contact{display:flex;flex-wrap:wrap;gap:.85rem 1rem}
 .optional-contact>div{min-width:0;flex:1 1 12.5rem}
 .optional-contact>div:first-child{flex-basis:15rem}
-.optional-contact label span{color:var(--muted);font-size:.86rem;font-weight:400}
+.optional-contact label span,#inquiry label span,#inquiry .group-label span{color:var(--muted);font-size:.86rem;font-weight:400}
+#inquiry .group-label{font-weight:700;font-size:1rem;margin:0 0 .1rem}
+.file-details .optional-contact>div,.file-details .optional-contact>div:first-child{flex:1 1 9rem}
+#inquiry .file-details label{font-weight:400;font-size:.93rem}
+#inquiry select{margin:.4rem 0 0;height:auto;padding:.73rem 2.1rem .73rem .9rem;font:400 1rem/1.46 var(--body);background-color:var(--paper);border:1px solid color-mix(in srgb,var(--ink) 43%,var(--base));border-radius:5px;color:var(--ink)}
 .message-label{justify-content:space-between}
 .message-label span{color:var(--muted);font-size:.88rem}
 #inquiry input,#message{display:block;font:400 1rem/1.46 var(--body);margin:.4rem 0 0;padding:.73rem .9rem;width:100%;background:var(--paper);border:1px solid color-mix(in srgb,var(--ink) 43%,var(--base));border-radius:5px;color:var(--ink)}
-#message{resize:vertical;min-height:9.8rem;white-space:pre-wrap;user-select:text}
-#reply-email::placeholder{color:var(--muted);opacity:.85}
+#message{resize:vertical;min-height:6.5rem;white-space:pre-wrap;user-select:text}
+#inquiry input::placeholder,#message::placeholder{color:var(--muted);opacity:.85}
 #message:focus,#inquiry input:focus{outline:2px solid var(--ink);outline-offset:2px;border-color:transparent}
 #privacy-note{align-items:flex-start;gap:.52rem;text-wrap:pretty}
 #privacy-note svg{width:1.06rem;flex:none;margin-top:.11rem}
@@ -493,7 +497,7 @@ body:has(#contact-dialog[open]){overflow:hidden}
  .inquiry-panel{margin-top:1.15rem}
  .inquiry-heading h2{font-size:clamp(1.48rem,7.6vw,1.95rem)}
  #inquiry,.optional-contact{gap:.7rem}
- #inquiry input{margin-top:.22rem;padding:.56rem .78rem}
+ #inquiry :is(input,select){margin-top:.22rem;padding-block:.56rem}
  #inquiry label{font-size:.96rem}
  #contact-dialog .inquiry-panel{margin-top:.9rem}
  #message{height:12rem;padding:.68rem .78rem}
@@ -511,7 +515,7 @@ body:has(#contact-dialog[open]){overflow:hidden}
  #contact-dialog{padding-block:1.1rem .75rem}
  #contact-dialog .inquiry-panel{margin-top:.8rem}
  #contact-dialog #inquiry,#contact-dialog .optional-contact{row-gap:.65rem}
- #contact-dialog #inquiry input{padding-block:.56rem;margin-top:.25rem}
+ #contact-dialog #inquiry :is(input,select){padding-block:.56rem;margin-top:.25rem}
  #contact-dialog .alternate-contact{padding-top:.4rem;margin-top:.4rem}
 }
 @media(max-width:354px){#contact-dialog .alternate-contact{flex-wrap:wrap}.message-label span{font-size:.79rem}}
@@ -542,15 +546,15 @@ body:has(#contact-dialog[open]){overflow:hidden}
   [data-theme=dark] .correspondence .inquiry-panel{
     padding:clamp(1rem,2vw,1.6rem) clamp(1rem,2vw,1.6rem) .75rem;
   }
-  [data-theme=dark] #inquiry :is(input,#message){
+  [data-theme=dark] #inquiry :is(input,select,#message){
     border-color:#99b6ac;
     caret-color:var(--brass);
   }
-  [data-theme=dark] #inquiry :is(input,#message):focus{
+  [data-theme=dark] #inquiry :is(input,select,#message):focus{
     border-color:var(--paper);
     outline-color:var(--brass);
   }
-  [data-theme=dark] #reply-email::placeholder{color:#b8cbc3;opacity:1}
+  [data-theme=dark] :is(#inquiry input,#message)::placeholder{color:#b8cbc3;opacity:1}
 }
 @media screen and (max-width:510px){
   [data-theme=dark] .correspondence .inquiry-panel{margin-inline:-.45rem;padding:1rem .875rem .55rem}
