@@ -4,7 +4,8 @@ import {conceptPage} from './concept.mjs';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import {services,questions,groups,practice} from './content.mjs';
 const email=practice.email;
-const base='https://crosbie-medico-legal.adiaconou.chatgpt.site';
+// The public domain. Canonical links, the sitemap, social previews and structured data use it.
+const base='https://www.crosbiemedicolegal.com';
 const ubc='https://emergency.med.ubc.ca/2022/11/09/charlotte-crosbie/';
 const pub='https://pubmed.ncbi.nlm.nih.gov/35042693/';
 const paths=[];
@@ -40,7 +41,6 @@ const copyButton=(target,label,compact=false)=>`<button type="button" class="cop
 const address=(where,compact=true)=>`<div class="direct-address ${where}"><a href="mailto:${email}" class="direct-mail">${email}</a>${copyButton('address','email address',compact)}</div>`;
 const contactUrl=id=>'/contact/'+(id?'?service='+id:'');
 function header(path,id){
-if(path==='/homepage-preview/')path='/';
 const isContact=path==='/contact/';
 const action=isContact?'':`<a class="btn top-btn" aria-label="Contact Dr. Crosbie" href="${contactUrl(id)}">Contact<span> Dr. Crosbie</span></a>`;
 return `<a href="#main" class="skip">Skip to content</a><header><div class="wrap mast">${brand}
@@ -54,15 +54,14 @@ const panel=modal=>inquiryPanel({address,copyButton,lock,mail,line,practice},mod
 const availability=`<div class="availability"><span class="capacity">${practice.accepting?'Accepting new files':'Ask about availability'}</span><span>Replies ${practice.response}</span></div>`;
 const callout=(id='')=>`<section class="callout"><div class="wrap"><div><h2>${practice.accepting?'Accepting new files':'Discuss your timeline'}</h2><p>Dr. Crosbie replies ${practice.response}. Include the approximate page count and any deadline. Please omit names, medical details and attachments.</p></div><div class="callout-mail">${contact(id)}</div></div></section>`;
 function page(url,title,desc,body,extra={},call=true){
-const concept=url==='/homepage-preview/';
-const homepage=concept||url==='/';
+const homepage=url==='/';
 const hasGuide=!['/contact/','/privacy-policy/'].includes(url);
-if(!concept)paths.push(url);
-const canonical=concept?base+'/':base+url;
+paths.push(url);
+const canonical=base+url;
 const serviceId=services.find(s=>url==='/services/'+s.slug+'/')?.id;
 const schema={'@context':'https://schema.org','@type':'ProfessionalService',name:'Crosbie Medico-Legal Consulting',url:base+'/',email,areaServed:['Canada','United States'],founder:{'@type':'Person',name:'Charlotte Crosbie',honorificPrefix:'Dr.',jobTitle:'Emergency physician and medico-legal consultant',sameAs:[ubc]},...extra};
 const head=`<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title}</title>${concept?'<meta name="robots" content="noindex,nofollow">':''}<meta name="description" content="${desc}"><link rel="canonical" href="${canonical}"><link rel="icon" type="image/svg+xml" href="/assets/mark.svg?v=cc"><link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/touch-icon.png">
+<title>${title}</title><meta name="description" content="${desc}"><link rel="canonical" href="${canonical}"><link rel="icon" type="image/svg+xml" href="/assets/mark.svg?v=cc"><link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/touch-icon.png">
 <meta name="theme-color" content="#123e35"><meta name="referrer" content="strict-origin-when-cross-origin"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${base}/assets/charlotte-crosbie.jpg"><meta property="og:locale" content="en_CA">
 <script>
 (()=>{
@@ -108,11 +107,9 @@ const servicesList=`<section class="wrap services" id="services" aria-label="Con
 const portrait=`<img class="portrait" loading="lazy" width="1204" height="1418" src="/assets/charlotte-crosbie.jpg" alt="Dr. Charlotte Crosbie">`;
 const faqKeys=['eligibility','specialties','counsel','records','timing','availability','email-inquiry','location','fees','advice','specialist-referrals','conflict-check','choosing-a-service','records-location','expert-role','trial-attendance','incomplete-records','screening-findings','discovery-preparation','screening-fees'];
 const acc=(arr,id,linked=false)=>arr.map(([q,a])=>`<details${linked?' id="'+faqKeys[questions.findIndex(pair=>pair[0]===q)]+'"':''}><summary>${q}</summary><p>${a.replaceAll('href="/contact/"','href="'+contactUrl(id)+'"')}</p></details>`).join('');
-// Keep earlier links to the new design working. All home links return to the same page.
 const homepageBody=conceptPage({eyebrow,contact,availability,profilePDF,line,icons});
 const homepageDescription='Case screening for plaintiff lawyers, litigation consulting and emergency medicine expert reports for plaintiff and defence counsel across Canada.';
 page('/','Medical Malpractice Consulting for Lawyers | Dr. Charlotte Crosbie',homepageDescription,homepageBody,{},false);
-page('/homepage-preview/','For Canadian Malpractice Counsel | Dr. Charlotte Crosbie',homepageDescription,homepageBody,{},false);
 page('/services/','Medico-Legal Services for Counsel | Dr. Charlotte Crosbie','Compare medical malpractice screening, litigation consulting and formal emergency medicine expert opinions for Canadian law firms.',`
 ${simpleHead('For law firms across Canada','Medico-legal services','Dr. Crosbie reviews potential claims, advises counsel during litigation and provides independent expert opinions in emergency medicine.')}
 ${servicesList}

@@ -106,7 +106,7 @@ for(const service of ['other','expert','consulting','screening']){
   assert(request.message.includes('fee estimate'));
 }
 for(const id of ['limit','patients','referrals'])assert(!lookup.get(id)[6]);
-for(const path of ['','homepage-preview/','faq/','resources/','services/','about/',...services.map(s=>'services/'+s.slug+'/')]){
+for(const path of ['','faq/','resources/','services/','about/',...services.map(s=>'services/'+s.slug+'/')]){
   const page=read(path+'index.html');
   const entry=page.match(/<dialog id="guide".*?data-service="([^"]*)" data-home="([^"]*)"/);
   assert(entry,path);

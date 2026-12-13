@@ -31,7 +31,7 @@ for(const file of list){
  }
 }
 for(const [,url] of fs.readFileSync('dist/style.css','utf8').matchAll(/url\((\/[^)]+)\)/g))assert(fs.existsSync('dist'+url));
-assert.equal(titles.size,11);
+assert.equal(titles.size,10);
 console.log('Verified',titles.size,'pages,',urls,'internal paths, all fonts and two legacy paths.');
 
 // Verify that a referral reaches the relevant service from every primary entry point.
@@ -63,11 +63,9 @@ import {matchTopic} from './dist/guide-topics.js';
 import {topics} from './concept.mjs';
 import {practice,questions} from './content.mjs';
 const read=path=>fs.readFileSync('dist/'+path,'utf8');
-const concept=read('homepage-preview/index.html');
-assert(concept.includes('content="noindex,nofollow"'));
-assert(!read('sitemap.xml').includes('homepage-preview'));
-assert(!read('index.html').includes('homepage-preview'));
-for(const file of ['index.html','homepage-preview/index.html','contact/index.html','faq/index.html']){
+const concept=read('index.html');
+assert(!fs.existsSync('dist/homepage-preview'));
+for(const file of ['index.html','contact/index.html','faq/index.html']){
  const page=read(file);
  assert(page.includes(practice.response),file);
  if(practice.accepting)assert(/accepting new files/i.test(page),file);
@@ -87,9 +85,11 @@ assert(concept.indexOf('id="services"') < concept.indexOf('id="comments-heading"
 assert.deepEqual([...summary.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
   [...[...routing.keys()].map(slug=>'/services/'+slug+'/'),'/services/']);
 assert(summary.includes('href="/services/">Read more about services</a>'));
-const rootHome=read('index.html');
-assert.equal(rootHome.split('<body>')[1],concept.split('<body>')[1]);
+const rootHome=concept;
 assert(!rootHome.includes('noindex') && rootHome.includes('href="/concept.css?v=guide2"'));
+for(const [,url] of read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g))assert(url.startsWith('https://www.crosbiemedicolegal.com/'),url);
+assert(rootHome.includes('<link rel="canonical" href="https://www.crosbiemedicolegal.com/">'));
+for(const file of list)assert(!read(file).includes('chatgpt.site'),file);
 const mainHome=rootHome.split('<main id="main">')[1].split('<dialog id="guide"')[0];
 for (const target of ['/resources/','/faq/','/services/','/about/','/contact/?service=cv']){
  assert(mainHome.includes('href="'+target+'"'),target);
@@ -111,7 +111,7 @@ for(const fact of ['Royal College of Physicians and Surgeons of Canada','America
  assert(qualifications.includes(fact) && read('about/index.html').includes(fact),fact);
 }
 assert(!/areas of clinical (experience|expertise)/i.test(concept));
-for(const file of ['index.html','homepage-preview/index.html','about/index.html','faq/index.html','services/emergency-medicine-expert-reports/index.html']){
+for(const file of ['index.html','about/index.html','faq/index.html','services/emergency-medicine-expert-reports/index.html']){
  const main=read(file).split('<main id="main">')[1].split('<dialog id="guide"')[0];
  assert(main.includes(practice.clinicalPractice),file+' missing clinical practice locations');
 }
@@ -369,8 +369,8 @@ let draftsChecked=0;
 for(const file of pageList){
  const src=read(file);
  const direct=[...src.matchAll(/<a class="btn" data-draft="([^"]+)"[^>]*? href="([^"]+)"/g)];
- const homepage=['index.html','homepage-preview/index.html'].includes(file);
- if(byPage.has(file)||['index.html','homepage-preview/index.html'].includes(file))assert.equal(direct.length,2,file);
+ const homepage=file==='index.html';
+ if(byPage.has(file)||homepage)assert.equal(direct.length,2,file);
  if(file==='contact/index.html')assert.equal(direct.length,0);
  else assert(src.includes('id="contact-dialog"'));
  assert.equal(src.match(/id="inquiry"/g).length,1);
@@ -407,7 +407,7 @@ for(const t of [about,qualifications,topics.find(([id])=>id==='profile')[2]]){
 for(const [topic,answer] of [['billing',practice.screeningBilling],['records',practice.records],['patients',practice.eligibility],['area',practice.serviceArea]]){
  assert(read('faq/index.html').includes(answer) && topics.find(([id])=>id===topic)[2].includes(answer),topic);
 }
-for(const slug of ['index.html','homepage-preview/index.html','services/index.html','services/emergency-medicine-expert-reports/index.html','contact/index.html','inquiry.js','about/index.html','faq/index.html']){
+for(const slug of ['index.html','services/index.html','services/emergency-medicine-expert-reports/index.html','contact/index.html','inquiry.js','about/index.html','faq/index.html']){
  assert(!/previously served|has also served|fee schedule|review of another|review another expert|value="review"|cancellation terms|provides her CV|illustrative question/i.test(read(slug)),slug);
 }
 assert(!/fee schedule/.test(cvOnly.message));
