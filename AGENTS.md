@@ -6,7 +6,9 @@ steps before reporting an update as fully synced. Respect later instructions to
 keep a change local or unpublished.
 
 1. Check the proposed source for private material, including temporary files and
-   actual inquiries. Run `node generate.mjs` when needed, then `node verify.mjs`,
+   actual inquiries. Run `node generate.mjs` when needed. Run `node make-assets.mjs`
+   (needs Chrome) after changing practice details, services, the checklist or the
+   domain, so the PDFs and the social preview image match. Then run `node verify.mjs`,
    `node verify-inquiry.mjs` and `node --test scripts/test-github-sync.js`.
 2. Use the normal Sites publishing process. On a successful production deployment,
    use the connected GitHub app to sync before finishing the same task. Skip

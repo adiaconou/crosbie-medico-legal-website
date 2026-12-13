@@ -1,3 +1,6 @@
+// The public domain. Canonical links, the sitemap, social previews, structured data and the PDFs use it.
+export const site='https://www.crosbiemedicolegal.com';
+export const links={ubc:'https://emergency.med.ubc.ca/2022/11/09/charlotte-crosbie/',pubmed:'https://pubmed.ncbi.nlm.nih.gov/35042693/'};
 // Update current capacity in one place when the practice changes.
 export const practice={
   email:'ccrosbie@crosbiemedicolegal.com',

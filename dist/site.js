@@ -14,6 +14,8 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('click',e=>{if(!e.target.closest('header'))showMenu(false)});
 document.addEventListener('focusin',e=>{if(!e.target.closest('header'))showMenu(false)});
+// The build writes the year. Update it in the browser so the footer stays current between rebuilds.
+for(const year of document.querySelectorAll('[data-year]'))year.textContent=String(new Date().getFullYear());
 const reset=byId('reset');
 if(reset){
   reset.hidden=false;

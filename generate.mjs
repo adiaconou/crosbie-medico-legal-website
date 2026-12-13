@@ -1,12 +1,10 @@
 import {inquiryPanel,endpoint} from './inquiry-panel.mjs';
 import {conceptPage} from './concept.mjs';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
-import {services,questions,groups,practice} from './content.mjs';
+import {services,questions,groups,practice,site,links} from './content.mjs';
 const email=practice.email;
-// The public domain. Canonical links, the sitemap, social previews and structured data use it.
-const base='https://www.crosbiemedicolegal.com';
-const ubc='https://emergency.med.ubc.ca/2022/11/09/charlotte-crosbie/';
-const pub='https://pubmed.ncbi.nlm.nih.gov/35042693/';
+const base=site;
+const {ubc,pubmed:pub}=links;
 const paths=[];
 // Keep the favicon square. Browser chrome can use a different colour scheme than the page.
 const emblem = readFileSync('dist/assets/brand/Crosbie-Emblem.svg','utf8');
@@ -47,7 +45,7 @@ return `<a href="#main" class="skip">Skip to content</a><header><div class="wrap
 <div class="header-tools">${themeToggle}${action}</div>
 <button class="menu" aria-expanded="false" aria-label="Open menu" aria-controls="navigation"><span></span><span></span></button></div></header>${printBrand}`;
 }
-const footer=id=>`<footer><div class="wrap"><div class="footmain">${brand}<div class="footlinks">${nav.slice(1).map(([raw,label])=>`<a href="${raw}">${label}</a>`).join('')}<a href="${contactUrl(id)}">Contact</a></div>${address('foot-address')}</div><div class="footfine"><span>© 2026 Dr. Charlotte Crosbie</span><span>Medico-legal consulting for law firms</span><span class="foot-pref"><button id="auto-theme" type="button" hidden>Use device theme</button><a href="/privacy-policy/">Privacy</a></span></div></div></footer><div id="copy-feedback" role="status" aria-live="polite" aria-atomic="true"></div>`;
+const footer=id=>`<footer><div class="wrap"><div class="footmain">${brand}<div class="footlinks">${nav.slice(1).map(([raw,label])=>`<a href="${raw}">${label}</a>`).join('')}<a href="${contactUrl(id)}">Contact</a></div>${address('foot-address')}</div><div class="footfine"><span>© <span data-year>${new Date().getFullYear()}</span> Dr. Charlotte Crosbie</span><span>Medico-legal consulting for law firms</span><span class="foot-pref"><button id="auto-theme" type="button" hidden>Use device theme</button><a href="/privacy-policy/">Privacy</a></span></div></div></footer><div id="copy-feedback" role="status" aria-live="polite" aria-atomic="true"></div>`;
 const contact=(id='other')=>`<a class="btn" data-draft="${id||'other'}" href="${contactUrl(id)}">${mail}<span>Contact Dr. Crosbie</span></a>`;
 const panel=modal=>inquiryPanel({address,copyButton,lock,mail,line,practice},modal);
 const availability=`<div class="availability"><span class="capacity">${practice.accepting?'Accepting new files':'Ask about availability'}</span><span>Replies ${practice.response}</span></div>`;
@@ -60,7 +58,7 @@ const serviceId=services.find(s=>url==='/services/'+s.slug+'/')?.id;
 const schema={'@context':'https://schema.org','@type':'ProfessionalService',name:'Crosbie Medico-Legal Consulting',url:base+'/',email,areaServed:['Canada','United States'],founder:{'@type':'Person',name:'Charlotte Crosbie',honorificPrefix:'Dr.',jobTitle:'Emergency physician and medico-legal consultant',sameAs:[ubc]},...extra};
 const head=`<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title><meta name="description" content="${desc}"><link rel="canonical" href="${canonical}"><link rel="icon" type="image/svg+xml" href="/assets/mark.svg?v=cc"><link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/touch-icon.png">
-<meta name="theme-color" content="#123e35"><meta name="referrer" content="strict-origin-when-cross-origin"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${base}/assets/charlotte-crosbie.jpg"><meta property="og:locale" content="en_CA">
+<meta name="theme-color" content="#123e35"><meta name="referrer" content="strict-origin-when-cross-origin"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website"><meta property="og:url" content="${canonical}"><meta property="og:site_name" content="Crosbie Medico-Legal"><meta property="og:image" content="${base}/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Dr. Charlotte Crosbie, medical malpractice consulting for law firms in Canada and the U.S."><meta property="og:locale" content="en_CA"><meta name="twitter:card" content="summary_large_image">
 <script>
 (()=>{
  const root=document.documentElement,device=window.matchMedia('(prefers-color-scheme: dark)');
@@ -95,7 +93,7 @@ const head=`<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><meta 
  window.addEventListener('storage',event=>{if(event.key===key||event.key===null){setting=event.newValue;apply()}});
 })();
 </script>
-<link rel="preload" href="/assets/display.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/style.css?v=review2">${homepage?'<link rel="stylesheet" href="/concept.css?v=guide2">':''}<script type="module" src="/site.js?v=review2"></script><script type="application/ld+json">${JSON.stringify(schema)}</script></head>`;
+<link rel="preload" href="/assets/display.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/style.css?v=review2">${homepage?'<link rel="stylesheet" href="/concept.css?v=guide2">':''}<script type="module" src="/site.js?v=review3"></script><script type="application/ld+json">${JSON.stringify(schema)}</script></head>`;
 mkdirSync('dist'+url,{recursive:true});
 writeFileSync('dist'+url+'index.html',`${head}<body>${header(url,serviceId)}<main id="main">${body}${call?callout(serviceId):''}</main>${footer(serviceId)}${url==='/contact/'?'':panel(true)}</body></html>`);
 }

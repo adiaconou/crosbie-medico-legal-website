@@ -90,6 +90,14 @@ assert(!rootHome.includes('noindex') && rootHome.includes('href="/concept.css?v=
 for(const [,url] of read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g))assert(url.startsWith('https://www.crosbiemedicolegal.com/'),url);
 assert(rootHome.includes('<link rel="canonical" href="https://www.crosbiemedicolegal.com/">'));
 for(const file of list)assert(!read(file).includes('chatgpt.site'),file);
+assert(rootHome.includes('<meta property="og:image" content="https://www.crosbiemedicolegal.com/assets/social-card.png">') && rootHome.includes('content="summary_large_image"'));
+assert(fs.existsSync('dist/assets/social-card.png') && !fs.existsSync('dist/assets/practice.webp'));
+for(const pdf of ['charlotte-crosbie-profile.pdf','case-review-checklist.pdf']){
+ const bytes=fs.readFileSync('dist/assets/'+pdf,'latin1');
+ assert(!bytes.includes('chatgpt.site') && bytes.includes('(https://www.crosbiemedicolegal.com/)'),pdf);
+ assert.equal(bytes.match(/\/Type\s*\/Page\b/g)?.length,1,pdf);
+}
+assert(rootHome.includes('© <span data-year>'));
 const mainHome=rootHome.split('<main id="main">')[1].split('</main>')[0];
 for (const target of ['/resources/','/faq/','/services/','/about/','/contact/?service=cv']){
  assert(mainHome.includes('href="'+target+'"'),target);
