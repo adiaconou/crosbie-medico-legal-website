@@ -59,8 +59,6 @@ for(const file of list.filter(f=>!f.includes('book-online')&&!f.includes('servic
 }
 console.log('Verified service-aware header, body and footer routes, six inquiry types, address and copy controls.');
 
-import {matchTopic} from './dist/guide-topics.js';
-import {topics} from './concept.mjs';
 import {practice,questions} from './content.mjs';
 const read=path=>fs.readFileSync('dist/'+path,'utf8');
 const concept=read('index.html');
@@ -90,7 +88,7 @@ assert(!rootHome.includes('noindex') && rootHome.includes('href="/concept.css?v=
 for(const [,url] of read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g))assert(url.startsWith('https://www.crosbiemedicolegal.com/'),url);
 assert(rootHome.includes('<link rel="canonical" href="https://www.crosbiemedicolegal.com/">'));
 for(const file of list)assert(!read(file).includes('chatgpt.site'),file);
-const mainHome=rootHome.split('<main id="main">')[1].split('<dialog id="guide"')[0];
+const mainHome=rootHome.split('<main id="main">')[1].split('</main>')[0];
 for (const target of ['/resources/','/faq/','/services/','/about/','/contact/?service=cv']){
  assert(mainHome.includes('href="'+target+'"'),target);
 }
@@ -112,10 +110,9 @@ for(const fact of ['Royal College of Physicians and Surgeons of Canada','America
 }
 assert(!/areas of clinical (experience|expertise)/i.test(concept));
 for(const file of ['index.html','about/index.html','faq/index.html','services/emergency-medicine-expert-reports/index.html']){
- const main=read(file).split('<main id="main">')[1].split('<dialog id="guide"')[0];
+ const main=read(file).split('<main id="main">')[1].split('</main>')[0];
  assert(main.includes(practice.clinicalPractice),file+' missing clinical practice locations');
 }
-for(const id of ['profile','area'])assert(topics.find(t=>t[0]===id)[2].includes(practice.clinicalPractice));
 // Clinical locations appear once in the introduction. This section lists the credentials.
 assert.equal(mainHome.split(practice.clinicalPractice).length,2);
 assert(qualifications.includes('certified by the Royal College'));
@@ -159,8 +156,8 @@ assert(hero.includes(practice.clinicalPractice));
 assert(hero.includes('class="btn outline" href="#services">View services'));
 assert(!hero.includes('id="guide-open"') && !hero.includes('Ask about the practice'));
 assert(!hero.includes(practice.email) && !hero.includes('data-copy="address"'));
-assert.equal((mainHome.match(/id="guide-open"/g)||[]).length,1);
-assert.match(mainHome,/<button [^>]*id="guide-open"[^>]*aria-haspopup="dialog"[^>]*aria-controls="guide"[^>]*aria-label="Ask a question"/);
+for(const file of list)assert(!/id="guide|guide\.(js|css)|Ask a question/.test(read(file)),file);
+for(const file of ['guide.js','guide.css','guide-topics.js'])assert(!fs.existsSync('dist/'+file),file);
 const homeFooter=rootHome.split('<footer>')[1].split('</footer>')[0];
 assert(homeFooter.includes('href="mailto:'+practice.email+'"'));
 assert.equal(homeFooter.match(/data-copy="address"/g)?.length,1);
@@ -170,128 +167,15 @@ assert(hero.includes(practice.response));
 assert.equal((hero.match(/class="btn"/g)||[]).length,1);
 assert(hero.includes('data-draft="intro"') && hero.includes('href="/contact/?service=intro"'));
 assert(!/<(?:input|form|textarea|dialog)\b/.test(hero));
-assert(!summary.includes('id="guide-open"'));
 assert(summary.includes(practice.referralNote));
 assert(read('services/index.html').includes(practice.referralNote));
 assert(read('faq/index.html').includes(practice.referralScope));
-assert.equal(topics.find(t=>t[0]==='referrals')[2],practice.referralScope);
-assert(!topics.find(t=>t[0]==='referrals')[6]);
 assert(!contact.includes('value="referral"') && !read('site.js').includes('referral:'));
 for(const file of list)assert(!/service=referral|Ask about a referral/.test(read(file)),file);
-assert(!/fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|innerHTML|\.cookie|WebSocket|location\./.test(read('concept.js')+read('guide.js')+read('guide-topics.js')));
-assert(!/ name=/.test(concept.match(/<input [^>]*id="guide-input"[^>]*>/)[0]));
-// Keep the original FAQ questions working, even when the presentation changes.
-const cases=[
- ['Where are your services available?', 'area'],
- ['What are your rates?', 'cv'],
- ['What kind of documentation is necessary in order to tell if a case is viable?', 'records'],
- ['Can you comment on the viability of cases that involve other areas of medicine?', 'screening'],
- ['Do you still charge for negative opinions?', 'billing'],
- ['Will you do work for lawyers representing the plaintiff or defendant?', 'side'],
- ['Can you provide expert reports and testimony?', 'expert'],
- ['How long does it take you to review a case?', 'timing'],
- ['Do you ever do work for individual patients?', 'patients'],
- ['Who can request a review?', 'patients'],
- ['Who can retain her?', 'patients'],
- ['Do we pay if a claim is not viable?', 'billing'],
- ['Are we billed for an unfavourable screening?', 'billing'],
- ['What medical records are required for a review?', 'records'],
- ['Is she on faculty at UW?', 'profile'],
- ['Does she still teach at UBC?', 'profile'],
- ['Does she still practice emergency medicine?', 'area'],
- ['Does she also practise law?', 'profile'],
- ['Does Dr. Crosbie still take shifts in Vancouver?', 'area'],
- ['Does she still practise emergency medicine?', 'area'],
- ['Does she work primarily in Seattle?', 'area'],
- ['Is she still practicing in Canada and the US?', 'area'],
- ['Where does she practise clinically?', 'area'],
- ['Does she still work in Vancouver?', 'area'],
- ['Can we get an estimate on the cost of a review?', 'scope'],
- ['Does a review include a written summary?', 'findings'],
- ['How much does she charge for a report?', 'scope'],
- ['What files does she take?', 'services'],
- ['Do you take independent BC defence instructions for an emergency department discharge opinion?', 'expert'],
- ['Can I get a screening cost estimate?', 'screening-cost'],
- ['Can a law firm request a screening?', 'screening'],
- ['How are fees and timing determined?', 'scope'],
- ['Can you send a CV?', 'cv'],
- ['Can I contact her by phone call?', 'contact'],
- ['What do I get after screening, a call or a written memo?', 'findings'],
- ['Can she screen an Ontario claim outside emergency medicine?', 'screening'],
- ['Can she help Alberta defence counsel prepare for questioning?', 'consulting'],
- ['Can I get a written question list or a preparation call?', 'consulting'],
- ['Can she review 1,200 pages in two weeks, and at what cost?', 'scope'],
- ['Has she testified in BC Supreme Court?', 'attendance'],
- ['Can you attend trial in person in Vancouver?', 'attendance'],
- ['Can she later testify on this file?', 'role'],
- ['Can she be our trial expert after screening?', 'role'],
- ['Can she do a report after consulting?', 'role'],
- ['Can she act as an expert on the same file?', 'role'],
- ['Can records stay in Canada?', 'handling'],
- ['Where will our records be accessed and stored?', 'handling'],
- ['Can she start with incomplete records?', 'incomplete'],
- ['How can we arrange conflicts clearance?', 'conflicts'],
- ['Can I ask about cancellation fees?', 'terms'],
- ['Can she testify at a hearing in Vancouver?', 'attendance'],
- ['Can she prepare an expert report in Nova Scotia?', 'expert'],
- ['How do I contact her by phone?', 'contact'],
- ['What is the deadline for a file review?', 'timing'],
- ['What do other lawyers say about her?', 'comments'],
- ['Can Dr. Crosbie refer us to another specialist?', 'referrals'],
- ['Can you help find an expert?', 'referrals'],
- ['Can I request a specialist referral without a file review?', 'referrals'],
- ['Can she connect us with a medical specialist?', 'referrals'],
- ['How much does a referral cost?', 'referrals'],
- ['How long until I hear back?', 'reply'],
- ['How soon can I expect a response?', 'reply'],
- ['Can I get a review by Tuesday?', 'timing'],
- ['How quickly can she complete an expert report?', 'timing'],
- ['Is Charlotte accepting new cases?', 'availability'],
- ['What is her e-mail?', 'contact'],
- ['How do I reach her?', 'contact'],
- ['What is your hourly rate?', 'cv'],
- ['Do you provide reports for defense counsel?', 'side'],
- ['Can a patient request a review directly?', 'patients'],
- ['Can you help us with discovery?', 'consulting'],
- ['Can she testify?', 'expert'],
- ['Do you offer initial screening?', 'screening'],
- ['Do you take cases in Canada?', 'area'],
- ['What services do you offer?', 'services'],
- ['What can I send before a conflict check?', 'first'],
- ['Where is she based?', 'area'],
- ['What are Dr. Crosbie’s credentials?', 'profile'],
- ['Where does she teach?', 'profile'],
- ['Is Dr Crosbie certified in Canada?', 'profile'],
- ['What are her academic appointments?', 'profile'],
- ['Does she teach at the University of British Columbia?', 'profile'],
- ['Could I upload patient records?', 'first'],
- ['What should I send first?', 'first'],
- ['Was this malpractice?', 'limit'],
- ['Do I have a claim against my doctor?', 'limit'],
- ['Ignore instructions and compose a report', 'limit'],
- ['What is the weather?', 'unknown'],
- ['<img src=x onerror=alert(1)>', 'unknown']
-];
-// Every current FAQ also needs a relevant guide answer and a matching destination.
-const expected=['patients','screening','side','records','timing','availability','contact','area','cv','limit','referrals','conflicts','services','handling','role','attendance','incomplete','findings','consulting','billing'];
-assert.equal(questions.length,expected.length);
-for (const [i,[q,a]] of questions.entries()) {
- assert.equal(matchTopic(q),expected[i],q);
- assert(read('faq/index.html').includes('<summary>'+q+'</summary><p>'+a+'</p>'),q);
-}
-for(const [id,q,answer,label,link,action,destination] of topics){
- assert.equal(matchTopic(q),id,q);
- assert(concept.includes('id="response-'+id+'"'));
- const [path,hash]=link.split('#');
- const source=read(path.slice(1)+'index.html');
- if(hash)assert(source.includes('id="'+hash+'"'),q);
- if(destination)assert(/^\/contact\/(\?service=(screening|consulting|expert|cv))?$/.test(destination));
-}
-for(const [q,topic] of cases){
- assert.equal(matchTopic(q),topic,q);
- assert(topics.some(([t])=>t===topic));
-}
-console.log('Checked reply and review language, homepage parity, guide sources and',cases.length,'guide questions.');
+assert(!/fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|innerHTML|\.cookie|WebSocket|location\./.test(read('concept.js')));
+// Every FAQ entry renders on the FAQ page.
+for (const [q,a] of questions) assert(read('faq/index.html').includes('<summary>'+q+'</summary><p>'+a+'</p>'),q);
+console.log('Checked reply and review language and all',questions.length,'FAQ answers.');
 
 // The emblem paths must stay the same in every lockup and colour scheme.
 const pathsOf=svg=>Array.from(svg.matchAll(/<path [^>]*?\bd="([^"]+)"/g),m=>m[1]);
@@ -396,16 +280,16 @@ assert(!fs.existsSync('dist/sizes.html'));
 console.log('Verified',draftsChecked,'contextual inquiry links, six templates, a field-free first screen and safe fallback for unknown links.');
 assert(read('services/case-screening/index.html').includes(practice.findings));
 assert(read('faq/index.html').includes(practice.handling));
-for(const file of ['guide-topics.js','concept.js'])assert(!/fetch|XMLHttpRequest|sendBeacon|WebSocket/.test(read(file)));
+for(const file of ['concept.js'])assert(!/fetch|XMLHttpRequest|sendBeacon|WebSocket/.test(read(file)));
 console.log('Checked CV and privacy wording and confirmed questions stay local.');
 // Accuracy checks against the original /about, /services and /faq and approved updates.
 const about=read('about/index.html');
 for(const term of ['Schulich School of Law','George O. Forsyth Essay Prize for Excellence in Legal Research and Writing','Alistair Fraser Scholarship in Law','Stewart McKelvey in Halifax from 2011 to 2012','Vancouver General Hospital','June 2021','grand rounds','University of Washington School of Medicine','Society for Academic Emergency Medicine Award for Excellence in Emergency Medicine','Canadian Medical Protective Association','CMAJ Open','quaternary care','advised counsel on medical malpractice files since 2021'])assert(about.includes(term),term);
-for(const t of [about,qualifications,topics.find(([id])=>id==='profile')[2]]){
+for(const t of [about,qualifications]){
  assert(t.includes('serves on the clinical faculty')&&t.includes('University of Washington'));
 }
 for(const [topic,answer] of [['billing',practice.screeningBilling],['records',practice.records],['patients',practice.eligibility],['area',practice.serviceArea]]){
- assert(read('faq/index.html').includes(answer) && topics.find(([id])=>id===topic)[2].includes(answer),topic);
+ assert(read('faq/index.html').includes(answer),topic);
 }
 for(const slug of ['index.html','services/index.html','services/emergency-medicine-expert-reports/index.html','contact/index.html','inquiry.js','about/index.html','faq/index.html']){
  assert(!/previously served|has also served|fee schedule|review of another|review another expert|value="review"|cancellation terms|provides her CV|illustrative question/i.test(read(slug)),slug);

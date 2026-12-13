@@ -1,4 +1,4 @@
-// Only prepared topics can suggest a message. Free text from the practice guide stays separate.
+// Each inquiry type suggests a short opening message that the visitor can edit.
 export const drafts = {
   other: {
     subject: 'Medico-legal inquiry',
@@ -29,50 +29,9 @@ export function inquiryType(value) {
   return Object.hasOwn(drafts,value) ? value : 'other';
 }
 
-const topicRequests = {
-  'defence-screening': ['Defence inquiry', 'Could we discuss litigation consulting or an independent emergency medicine opinion for our defence team?'],
-  drafting: ['Medical accuracy of a draft', 'Could you review the medical accuracy of draft court materials for our firm?'],
-  terms: ['Payment terms','Could you confirm the fees and payment terms for the work we have in mind?'],
-  compare: ['Screening or expert report', 'Could we discuss whether screening or a formal emergency medicine opinion would suit our file?'],
-  first: ['Starting a review', 'Could we discuss your availability and the next steps for a potential file?'],
-  contact: ['Medico-legal inquiry', 'Would you be available for a brief call about your medico-legal services?'],
-  timing: ['Review deadline', 'Could we discuss the scope of a review and whether you can meet our deadline?'],
-  area: ['Jurisdiction', 'Could we confirm whether you can assist with a file in our jurisdiction?'],
-  handling: ['Record access and storage', 'Could we discuss our firm’s requirements for where records are accessed and stored before we send any material?'],
-  attendance: ['Trial availability', 'Could we discuss your availability for trial and your experience providing expert testimony?'],
-  conflicts: ['Conflict check', 'What information do you need for a conflict check, and how should we provide it?'],
-  incomplete: ['Incomplete records', 'Could we discuss whether you can start a review while our firm is still obtaining records?'],
-  billing: ['Screening fees', 'How do you bill for screening if you conclude that a claim is unlikely to succeed?'],
-  'screening-cost': ['Screening estimate', 'Could you let me know what you need to estimate the cost of screening a potential claim?'],
-  fees: ['Fee estimate', 'Could you please provide a fee estimate for a medical malpractice file review?'],
-  scope: ['Review timing and fees', 'Could we discuss the scope, timing and estimated fees for a file review?'],
-  clinical: ['CV request', 'Could you please send me your current CV?'],
-  experience: ['CV request', 'Could you please send me your current CV?'],
-  profile: ['CV request', 'Could you please send me your current CV?'],
-  role: ['Expert role', 'Could we discuss whether you could act as an expert on a file you previously screened?'],
-  services: ['Medico-legal services', 'Could we discuss which of your services would be most appropriate for our file?'],
-  records: ['Records for screening', 'Which records would you need for an initial screening, and how should we arrange their transfer?'],
-  findings: ['Screening findings', 'Could we discuss the scope of a screening and how you would share your findings?']
-};
-export function draftInquiry(service, topic) {
-  const type=inquiryType(service);
-  const draft=drafts[type];
-  const work=({screening:'an initial screening',expert:'an independent emergency medicine report',consulting:'litigation consulting'})[type];
-  if(work && ['timing','scope','fees','cv','terms','availability','reply','first'].includes(topic)){
-    const request={
-      timing:'Could you confirm whether you can meet our deadline for '+work+'?',
-      fees:'Could you please provide a fee estimate for '+work+'?',
-      scope:'Could you confirm your availability and estimated fees for '+work+'?',
-      cv:'Could you send your current CV and information about your fees for '+work+'?',
-      terms:'Could you confirm your fees and payment terms for '+work+'?',
-      availability:'Are you currently accepting requests for '+work+'?',
-      reply:'Could we arrange a time to discuss '+work+'?',
-      first:'Could we discuss the next steps for '+work+'?'
-    }[topic];
-    return {subject:draft.subject,message:['Dear Dr. Crosbie,',request,'Thank you.'].join('\n\n')};
-  }
-  const [subject,request]=Object.hasOwn(topicRequests,topic) ? topicRequests[topic] : [draft.subject,draft.request];
-  return {subject, message:['Dear Dr. Crosbie,', request, 'Thank you.'].join('\n\n')};
+export function draftInquiry(service) {
+  const draft=drafts[inquiryType(service)];
+  return {subject:draft.subject, message:['Dear Dr. Crosbie,', draft.request, 'Thank you.'].join('\n\n')};
 }
 // Keep optional contact details with the message when a visitor uses the email fallback.
 export function messageWithContact(message,{organization='',phone=''}={}){

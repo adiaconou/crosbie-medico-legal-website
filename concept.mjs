@@ -20,7 +20,6 @@ const counselComments=testimonials.map(({name,role,excerpt,text})=>`
         <button type="button" class="read-comment" aria-label="Read more from ${escapeText(name)}" aria-haspopup="dialog" aria-controls="comment-reader" hidden><span>Read more</span></button>
       </article>`).join('');
 
-export {topics} from './practice-guide.mjs';
 export function conceptPage({eyebrow,contact,availability,profilePDF,line,icons}){
   return `<section class="counsel-lead"><div class="wrap counsel-layout">
     <div class="lead-title">${eyebrow('For law firms across Canada')}

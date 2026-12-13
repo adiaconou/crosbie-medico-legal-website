@@ -1,4 +1,3 @@
-import {practiceGuide} from './practice-guide.mjs';
 import {inquiryPanel,endpoint} from './inquiry-panel.mjs';
 import {conceptPage} from './concept.mjs';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
@@ -55,7 +54,6 @@ const availability=`<div class="availability"><span class="capacity">${practice.
 const callout=(id='')=>`<section class="callout"><div class="wrap"><div><h2>${practice.accepting?'Accepting new files':'Discuss your timeline'}</h2><p>Dr. Crosbie replies ${practice.response}. Include the approximate page count and any deadline. Please omit names, medical details and attachments.</p></div><div class="callout-mail">${contact(id)}</div></div></section>`;
 function page(url,title,desc,body,extra={},call=true){
 const homepage=url==='/';
-const hasGuide=!['/contact/','/privacy-policy/'].includes(url);
 paths.push(url);
 const canonical=base+url;
 const serviceId=services.find(s=>url==='/services/'+s.slug+'/')?.id;
@@ -97,9 +95,9 @@ const head=`<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><meta 
  window.addEventListener('storage',event=>{if(event.key===key||event.key===null){setting=event.newValue;apply()}});
 })();
 </script>
-<link rel="preload" href="/assets/display.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/style.css?v=contact2">${homepage?'<link rel="stylesheet" href="/concept.css?v=guide2">':''}${hasGuide?'<link rel="stylesheet" href="/guide.css?v=5">':''}<script type="module" src="/site.js?v=questions5"></script><script type="application/ld+json">${JSON.stringify(schema)}</script></head>`;
+<link rel="preload" href="/assets/display.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/style.css?v=contact2">${homepage?'<link rel="stylesheet" href="/concept.css?v=guide2">':''}<script type="module" src="/site.js?v=review1"></script><script type="application/ld+json">${JSON.stringify(schema)}</script></head>`;
 mkdirSync('dist'+url,{recursive:true});
-writeFileSync('dist'+url+'index.html',`${head}<body>${header(url,serviceId)}<main id="main">${body}${call?callout(serviceId):''}</main>${hasGuide?practiceGuide({line,url,serviceId}):''}${footer(serviceId)}${url==='/contact/'?'':panel(true)}</body></html>`);
+writeFileSync('dist'+url+'index.html',`${head}<body>${header(url,serviceId)}<main id="main">${body}${call?callout(serviceId):''}</main>${footer(serviceId)}${url==='/contact/'?'':panel(true)}</body></html>`);
 }
 const eyebrow=label=>`<div class="eyebrow">${label}</div>`;
 const simpleHead=(label,h,para)=>`<section class="intro"><div class="wrap">${eyebrow(label)}<h1>${h}</h1><p>${para}</p></div></section>`;
@@ -173,7 +171,7 @@ page('/contact/','Contact Dr. Crosbie | Medico-Legal Inquiries for Lawyers','Con
 </div>
 </section>`,{},false);
 page('/privacy-policy/','Website Privacy | Crosbie Medico-Legal Consulting','How the website handles inquiries, drafts and checklist selections.',`
-<div class="wrap prose privacy">${eyebrow('Site information')}<h1>Website privacy</h1><h2>Using this website</h2><p>The <a class="inline" href="/resources/">case review checklist</a>, <a class="inline" href="/contact/">inquiry draft</a> and “Ask a question” tool operate in your browser. The tool matches questions to prepared answers without sending your questions to a server. This site does not submit your selections to a case database. If you choose a light or dark theme, this site saves that preference in your browser. Select “Use device theme” in the footer to remove the saved choice. The site’s own code includes no advertising pixels or third-party analytics. The hosting provider may process technical information such as IP addresses and access logs to deliver the site.</p>
+<div class="wrap prose privacy">${eyebrow('Site information')}<h1>Website privacy</h1><h2>Using this website</h2><p>The <a class="inline" href="/resources/">case review checklist</a> operates in your browser. This site does not submit your selections to a case database. If you choose a light or dark theme, this site saves that preference in your browser. Select “Use device theme” in the footer to remove the saved choice. The site’s own code includes no advertising pixels or third-party analytics. The hosting provider may process technical information such as IP addresses and access logs to deliver the site.</p>
 <h2>Contacting Dr. Crosbie</h2><p>${endpoint?'When you select “Send inquiry”, your browser sends your email address and message to Formspree, along with any firm or organization name and phone number you provide. Both of those details are optional. Formspree stores a copy and forwards your inquiry to Dr. Crosbie by email. See <a class="inline" href="https://formspree.io/legal/privacy-policy/" rel="noopener">Formspree’s privacy policy</a>. You can also email Dr. Crosbie directly.':'“Open email draft” opens your email application. Review and send the message there. You can also copy the message and address into your preferred email service. The website does not receive a copy of your draft.'} Email providers process messages sent by email.</p><p>Do not send confidential information, patient or party names, or medical records with an initial inquiry. Ask Dr. Crosbie about <a class="inline" href="/faq/#conflict-check">conflicts</a> and agree on a method of transferring records first. An inquiry alone does not confirm an engagement.</p>
 <h2>Access to case records</h2><p>${practice.location} ${practice.handling}</p>
 <h2>Communication preferences</h2><p>Text messages are used only when requested as a preferred way to communicate. Dr. Crosbie does not send marketing texts or share or sell your information to third parties for marketing purposes.</p><p>For questions about your information, contact <a class="inline" href="mailto:${email}">${email}</a>.</p></div>`,{},false);

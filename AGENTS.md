@@ -7,8 +7,7 @@ keep a change local or unpublished.
 
 1. Check the proposed source for private material, including temporary files and
    actual inquiries. Run `node generate.mjs` when needed, then `node verify.mjs`,
-   `node verify-guide.mjs`, `node verify-inquiry.mjs` and
-   `node --test scripts/test-github-sync.js`.
+   `node verify-inquiry.mjs` and `node --test scripts/test-github-sync.js`.
 2. Use the normal Sites publishing process. On a successful production deployment,
    use the connected GitHub app to sync before finishing the same task. Skip
    failed deployments, previews and drafts. Never expose keys or site credentials.

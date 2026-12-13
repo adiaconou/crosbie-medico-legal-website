@@ -1,4 +1,4 @@
-import {draftInquiry, inquiryType, emailDraft, messageWithContact, canDeliver, submitInquiry} from './inquiry.js?v=questions4';
+import {draftInquiry, inquiryType, emailDraft, messageWithContact, canDeliver, submitInquiry} from './inquiry.js?v=review1';
 
 const byId = id => document.getElementById(id);
 const menu = document.querySelector('.menu');
@@ -84,7 +84,6 @@ let draft;
 let busy=false;
 let fallback=false;
 let lastService='other';
-let lastTopic;
 
 function setSending(sending){
   busy=submit.disabled=sending;
@@ -97,14 +96,13 @@ function status(text){
   deliveryStatus.hidden=!text;
   deliveryStatus.textContent=text;
 }
-function showDraft(service,topic){
+function showDraft(service){
   if(busy)return;
   const edited=draft && message.value!==draft.message;
   // Keep the visitor's own wording when closing and reopening an unfinished inquiry.
   if(!edited){
     lastService=inquiryType(service);
-    lastTopic=topic;
-    draft=draftInquiry(lastService,topic);
+    draft=draftInquiry(lastService);
     message.value=draft.message;
     message.setCustomValidity('');
     message.scrollTop=0;
@@ -120,7 +118,7 @@ function resetForm(){
   copyMessage.hidden=direct;
   submitText.textContent=label;
   byId('delivery-note').hidden=!direct || preview;
-  showDraft(lastService,lastTopic);
+  showDraft(lastService);
 }
 function mail(){
   return emailDraft(email,draft.subject,messageWithContact(message.value.trim(),contactDetails()));
@@ -142,9 +140,7 @@ if(dialog && typeof dialog.showModal==='function'){
     if(!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)return;
     event.preventDefault();
     if(!sent.hidden)resetForm();
-    const question=link.closest('#guide')?.querySelector('button[data-practice][aria-expanded="true"]');
-    showDraft(question?.dataset.inquiryService ?? new URL(link.href).searchParams.get('service'),
-      question?.dataset.practice ?? link.dataset.topic);
+    showDraft(new URL(link.href).searchParams.get('service'));
     dialog.showModal();
     dialog.scrollTop=0;
     if(direct && !matchMedia('(pointer:coarse)').matches)reply.focus({preventScroll:true});
@@ -204,7 +200,7 @@ form.addEventListener('submit',async event=>{
   }
 });
 
-// Links from the practice guide open the relevant question.
+// Links to an FAQ answer open that question.
 function revealQuestion(){
   const question=byId(location.hash.slice(1));
   if(question?.tagName==='DETAILS' && question.closest('.faq-group')){

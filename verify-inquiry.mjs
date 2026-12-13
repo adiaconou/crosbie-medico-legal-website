@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {endpoint} from './inquiry-panel.mjs';
 import {draftInquiry, canDeliver, submitInquiry, emailDraft, messageWithContact} from './dist/inquiry.js';
-import {topics} from './concept.mjs';
 import {practice} from './content.mjs';
 
 const example='https://formspree.io/f/abcdefgh';
@@ -49,25 +48,19 @@ const edited='A & B\nrésumé? # = 9\n&bcc=other@example.com';
 const mail=new URL(emailDraft(practice.email,data.subject,edited));
 assert.equal(mail.searchParams.get('body').replaceAll('\r\n','\n'),edited);
 assert.equal(mail.searchParams.has('bcc'),false);
-for(const [id,,,,,,href] of topics){
-  if(!href)continue;
-  const type=new URL(href,'https://example.com').searchParams.get('service');
-  const draft=draftInquiry(type,id);
+for(const id of ['other','intro','screening','consulting','expert','cv']){
+  const draft=draftInquiry(id);
   assert(draft.message.startsWith('Dear Dr. Crosbie,'));
-  assert(!draft.message.includes('placeholder'));
   assert(draft.message.length<225);
 }
-assert(draftInquiry('expert','attendance').message.includes('trial'));
-assert(draftInquiry('screening','screening-cost').message.includes('cost'));
-assert(draftInquiry(null,'timing').message.includes('deadline'));
-assert.deepEqual(draftInquiry('other','some arbitrary text'),draftInquiry('other'));
+assert.deepEqual(draftInquiry('some arbitrary text'),draftInquiry('other'));
 assert(!endpoint || canDeliver(endpoint));
 const read=file=>fs.readFileSync('dist/'+file,'utf8');
 const controller=read('site.js');
 assert(controller.indexOf('if(preview){',controller.indexOf("form.addEventListener('submit'"))<controller.indexOf('await submitInquiry('));
-assert(!/guide-input|localStorage|sessionStorage|innerHTML/.test(controller));
+assert(!/localStorage|sessionStorage|innerHTML/.test(controller));
 assert.equal(controller.match(/await submitInquiry\(/g)?.length,1);
 assert.equal(read('contact/index.html').includes('data-endpoint="'+endpoint+'"'),true);
 assert.equal(read('privacy-policy/index.html').includes('Formspree stores a copy'),canDeliver(endpoint));
 if(endpoint)assert(read('privacy-policy/index.html').includes('firm or organization name and phone number'));
-console.log('Verified optional phone and organization details, message editing, topic suggestions, submission guards, simulated delivery and failure handling, and the active privacy notice.');
+console.log('Verified optional phone and organization details, message editing, inquiry drafts, submission guards, simulated delivery and failure handling, and the active privacy notice.');
