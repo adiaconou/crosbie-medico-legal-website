@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://crosbie-medico-legal.adiaconou.chatgpt.site/sitemap.xml
