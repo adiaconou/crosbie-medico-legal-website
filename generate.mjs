@@ -27,9 +27,9 @@ const printBrand=`<img class="print-brand" src="/assets/brand/Crosbie-Stacked.sv
 const line=(body,v='0 0 48 48')=>`<svg aria-hidden="true" fill="none" viewBox="${v}" stroke-linejoin="round" stroke-linecap="round" stroke="currentColor" stroke-width="1.6">${body}</svg>`;
 const mail=line('<rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7L21 6"/>','0 0 24 24');
 const icons=[
-line('<path d="M25 41H7V6h6m13 0h6v11M14 3h11v6H14zM13 16h12m-12 6h7m-7 6h5"/><g stroke="var(--brass)"><circle cx="31" cy="30" r="9.5"/><path d="m38 37 7 7m-19-14h3l2-4 2 8 1.8-4H37"/></g>'),
+line('<path d="M25 41H7V6h6m13 0h6v11M14 3h11v6H14zM13 16h12m-12 6h7m-7 6h5"/><g stroke="var(--brass)"><circle cx="31" cy="30" r="9.5"/><path d="m38 37 7 7m-19-14h3l2-4 2 8 1.8-4H37"/></g>','6 0 48 48'),
 line('<path d="M16 42h16M11 45h26M24 9v33M7 13c6 0 10-4 17-4s11 4 17 4M3 13h4m34 0h4"/><circle cx="24" cy="6" r="2.7"/><g stroke="var(--brass)"><path d="M1 30 9 13l8 17m14 0 8-17 8 17M1 30h16Q9 40 1 30Zm30 0h16q-8 10-16 0Z"/></g>'),
-line('<path d="M34 36v7H6V4h20l8 8v4M26 4v9h8M12 18h12m-12 6h8m-8 6h5m-5 7q3-5 4-1t4-1"/><g stroke="var(--brass)"><path d="m24 37 1-7L40 15q2-2 4 0t0 4L29 34zm1-7 4 4m8-16 4 4m-6 6 8-8 2 2-7 7"/></g>')];
+line('<path d="M34 36v7H6V4h20l8 8v4M26 4v9h8M12 18h12m-12 6h8m-8 6h5m-5 7q3-5 4-1t4-1"/><g stroke="var(--brass)"><path d="m24 37 1-7L40 15q2-2 4 0t0 4L29 34zm1-7 4 4m8-16 4 4m-6 6 8-8 2 2-7 7"/></g>','5 0 48 48')];
 const profilePDF='/assets/charlotte-crosbie-profile.pdf';
 const briefPDF='/assets/case-review-checklist.pdf';
 const nav=[['/','Home'],['/services/','Services'],['/about/','About Dr. Crosbie'],['/resources/','Resources'],['/faq/','FAQ']];
@@ -41,7 +41,7 @@ const copyIcon=line('<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M
 const lock=line('<rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14v3"/>','0 0 24 24');
 const checkIcon=line('<path d="m4 12 5 5L20 6"/>','0 0 24 24');
 const copyButton=(target,label,compact=false)=>`<button type="button" class="copy-btn${compact?' compact':''}" aria-label="Copy ${label}" title="Copy ${label}" data-copy="${target}" hidden>${copyIcon}${checkIcon}<span>Copy${target==='address'?'':' '+target}</span></button>`;
-const address=(where,compact=true)=>`<div class="direct-address ${where}"><a href="mailto:${email}" class="direct-mail">${email}</a>${copyButton('address','email address',compact)}</div>`;
+const address=(where,compact=true,label='')=>`<div class="direct-address ${where}">${label?`<span class="address-label">${label}</span>`:''}<a href="mailto:${email}" class="direct-mail">${email}</a>${copyButton('address','email address',compact)}</div>`;
 const contactUrl=id=>'/contact/'+(id?'?service='+id:'');
 function header(path,id){
 const isContact=path==='/contact/';
@@ -72,6 +72,7 @@ const availability=`<div class="availability"><span class="capacity">${practice.
 const callout=(id='')=>`<section class="callout"><div class="wrap"><div><h2>${practice.accepting?'Accepting new files':'Discuss your timeline'}</h2><p>Dr. Crosbie replies ${practice.response}. Include the approximate page count and any deadline.</p></div><div class="callout-mail">${contact(id)}</div></div></section>`;
 function page(url,title,desc,body,call=true){
 const homepage=url==='/';
+const preload=['display.woff','DMSans_400Regular.woff',...(homepage?['italic.woff']:[])];
 paths.push(url);
 const canonical=base+url;
 const serviceId=services.find(s=>url==='/services/'+s.slug+'/')?.id;
@@ -113,7 +114,7 @@ const head=`<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><meta 
  window.addEventListener('storage',event=>{if(event.key===key||event.key===null){setting=event.newValue;apply()}});
 })();
 </script>
-<link rel="preload" href="/assets/display.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/style.css?v=footer2">${homepage?'<link rel="stylesheet" href="/concept.css?v=guide2">':''}<script type="module" src="/site.js?v=review3"></script><script type="application/ld+json">${structuredData({url,title,description:desc})}</script></head>`;
+${preload.map(font=>`<link rel="preload" href="/assets/${font}" as="font" type="font/woff" crossorigin>`).join('')}<link rel="stylesheet" href="/style.css?v=polish1">${homepage?'<link rel="stylesheet" href="/concept.css?v=polish1">':''}<script type="module" src="/site.js?v=polish1"></script><script type="application/ld+json">${structuredData({url,title,description:desc})}</script></head>`;
 mkdirSync('dist'+url,{recursive:true});
 const html=`${head}<body>${header(url,serviceId)}<main id="main">${body}${call?callout(serviceId):''}</main>${footer(serviceId)}${url==='/contact/'?'':panel(true)}</body></html>`;
 let before='';
@@ -124,10 +125,11 @@ writeFileSync('dist'+url+'index.html',html);
 const eyebrow=label=>`<div class="eyebrow">${label}</div>`;
 const simpleHead=(label,h,para)=>`<section class="intro"><div class="wrap">${eyebrow(label)}<h1>${h}</h1><p>${para}</p></div></section>`;
 const servicesList=`<section class="wrap services" id="services" aria-label="Consulting services">${services.map((s,i)=>`<article><div class="symbol">${icons[i]}</div><h2><a href="/services/${s.slug}/">${s.title}</a></h2><p>${s.who}</p><p>${s.answer}</p><a class="textlink" href="/services/${s.slug}/" aria-label="Read more about ${s.title.toLowerCase()}">Read more</a></article>`).join('')}</section>`;
-const portrait=`<img class="portrait" loading="lazy" width="1204" height="1418" src="/assets/charlotte-crosbie.jpg" alt="Dr. Charlotte Crosbie">`;
+// The WebP copies are resized from charlotte-crosbie.jpg. Replace all of them together when the photo changes.
+const portrait=(sizes,attributes='')=>`<picture><source type="image/webp" sizes="${sizes}" srcset="${[240,480,960].map(width=>`/assets/charlotte-crosbie-${width}.webp ${width}w`).join(', ')}"><img ${attributes}src="/assets/charlotte-crosbie.jpg" width="1204" height="1418" alt="Dr. Charlotte Crosbie"></picture>`;
 const faqKeys=['eligibility','specialties','counsel','records','timing','availability','email-inquiry','location','fees','advice','specialist-referrals','conflict-check','choosing-a-service','records-location','expert-role','trial-attendance','incomplete-records','screening-findings','discovery-preparation','screening-fees'];
 const acc=(arr,id,linked=false)=>arr.map(([q,a])=>`<details${linked?' id="'+faqKeys[questions.findIndex(pair=>pair[0]===q)]+'"':''}><summary>${q}</summary><p>${a.replaceAll('href="/contact/"','href="'+contactUrl(id)+'"')}</p></details>`).join('');
-const homepageBody=conceptPage({eyebrow,contact,availability,profilePDF,line,icons});
+const homepageBody=conceptPage({eyebrow,contact,availability,profilePDF,line,icons,portrait});
 const homepageDescription='Case screening for plaintiff lawyers, litigation consulting and emergency medicine expert reports for plaintiff and defence counsel in Canada and the United States.';
 page('/','Medical Malpractice Consulting for Lawyers | Dr. Charlotte Crosbie',homepageDescription,homepageBody,false);
 page('/services/','Medico-Legal Services for Counsel | Dr. Charlotte Crosbie','Compare medical malpractice screening, litigation consulting and formal emergency medicine expert opinions for law firms in Canada and the United States.',`
@@ -143,7 +145,7 @@ page('/services/'+s.slug+'/',s.meta+' | Dr. Charlotte Crosbie',s.short,`
 <section class="wash"><div class="wrap duo"><div class="related"><h2>Related questions</h2><a href="/faq/" class="section-link">All frequently asked questions</a></div><div>${acc(s.faq.map(n=>questions[n]),s.id)}</div></div></section>`);
 }
 page('/about/','Dr. Charlotte Crosbie | Emergency Physician and Medico-Legal Consultant','Meet Dr. Crosbie, a Canadian-trained emergency physician, educator and non-practising lawyer consulting on medical malpractice files.',`
-<section class="wash"><div class="wrap split about">${portrait.replace('lazy','eager')}<div>${eyebrow('Professional profile')}<h1>Dr. Charlotte Crosbie</h1><p class="degrees">JD, MHA, MD, FRCPC, FAAEM</p>
+<section class="wash"><div class="wrap split about">${portrait('(max-width: 760px) 88vw, 32vw','class="portrait" fetchpriority="high" ')}<div>${eyebrow('Professional profile')}<h1>Dr. Charlotte Crosbie</h1><p class="degrees">JD, MHA, MD, FRCPC, FAAEM</p>
 <p>${practice.clinicalPractice} She treats adults and children.</p>
 <p>A non-practising lawyer, Dr. Crosbie founded and runs her medico-legal practice. She has advised counsel on medical malpractice files since 2021. ${practice.consultingArea}</p>
 <div class="actions"><a class="btn" href="${profilePDF}" download>Download profile (PDF)</a><a class="textlink" href="/contact/?service=cv">Request CV and fees</a></div></div></div></section>
@@ -159,7 +161,7 @@ page('/about/','Dr. Charlotte Crosbie | Emergency Physician and Medico-Legal Con
 <h2>Approach to file review</h2>
 <p>Dr. Crosbie has worked in quaternary care hospitals and in settings with fewer resources. That experience informs her assessment of how access to care and local resources may affect the standard of care.</p>
 <p>She communicates directly with counsel and considers the strengths and weaknesses of the claim from both the plaintiff’s and the defence’s perspectives.</p></article>
-<aside><h2>Qualifications</h2><h3>Emergency medicine</h3><p>Royal College of Physicians and Surgeons of Canada<br><br>American Board of Emergency Medicine<br><br>Fellow, American Academy of Emergency Medicine</p><h3>Medicine</h3><p>MD, Dalhousie University</p><h3>Law and administration</h3><p>JD and MHA, Dalhousie University</p><p>Called to the Nova Scotia Bar in 2012. Non-practising.</p><div class="aside-links"><a class="section-link" href="/services/">Medico-legal services</a><a class="section-link" href="/#comments-heading">Comments from counsel</a></div></aside></div>`);
+<aside><h2>Qualifications</h2><h3>Emergency medicine</h3><ul class="credentials" role="list"><li>Royal College of Physicians and Surgeons of Canada</li><li>American Board of Emergency Medicine</li><li>Fellow, American Academy of Emergency Medicine</li></ul><h3>Medicine</h3><p>MD, Dalhousie University</p><h3>Law and administration</h3><ul class="credentials" role="list"><li>JD and MHA, Dalhousie University</li><li>Called to the Nova Scotia Bar in 2012. Non-practising.</li></ul><div class="aside-links"><a class="section-link" href="/services/">Medico-legal services</a><a class="section-link" href="/#comments-heading">Comments from counsel</a></div></aside></div>`);
 const faqSections=[
   ['availability-and-fees','Availability and fees','Fees and timing',[5,4,8,19,7]],
   ['services-and-scope','Services and scope','Services and scope',[12,2,1,17,18,10,9]],
@@ -170,7 +172,7 @@ page('/faq/','Frequently Asked Questions for Lawyers | Dr. Charlotte Crosbie','A
 <section class="intro faq-intro"><div class="wrap">${eyebrow('FAQ')}<h1>Questions from counsel</h1>
 <ul class="faq-topics" aria-label="FAQ topics" role="list">${faqSections.map(([id,,short])=>`<li><a class="section-link" href="#${id}">${short}</a></li>`).join('')}</ul>
 </div></section>
-${faqSections.map(([id,label,,nums])=>`<section class="wrap duo faq-group" aria-labelledby="${id}"><h2 tabindex="-1" id="${id}">${label}</h2><div>${acc(nums.map(n=>questions[n]),'',true)}</div></section>`).join('')}`);
+${faqSections.map(([id,label,,nums])=>`<section class="wrap duo faq-group" aria-labelledby="${id}"><h2 tabindex="-1" id="${id}"><span>${label}</span></h2><div>${acc(nums.map(n=>questions[n]),'',true)}</div></section>`).join('')}`);
 page('/resources/','Medical Malpractice Case Review Checklist for Counsel | Dr. Charlotte Crosbie','A printable case review checklist for lawyers preparing medical records, and a one-page professional profile for referrals.',`
 <section class="intro"><div class="wrap">${eyebrow('Resources for counsel')}<h1>Case review checklist</h1><p>Prepare for a review with your team. No case details are needed here. Selections reset when you reload the page.</p><div class="actions"><a class="btn" href="${briefPDF}" download>Download checklist (PDF)</a><a class="textlink" href="${profilePDF}" download>Download profile (PDF)</a></div></div></section>
 <div class="wrap body-grid checklist"><article>${groups.map(([name,items])=>`<fieldset><legend>${name}</legend>${items.map(t=>`<label><input type="checkbox" autocomplete="off"><span>${t}</span></label>`).join('')}</fieldset>`).join('')}
@@ -185,18 +187,23 @@ page('/contact/','Contact Dr. Crosbie | Medico-Legal Inquiries for Lawyers','Con
     <h1>Contact Dr. Crosbie</h1>
     ${availability}
   </div>
-  <figure class="contact-photo"><img src="/assets/charlotte-crosbie.jpg" width="1204" height="1418" alt="Dr. Charlotte Crosbie"></figure>
+  <div class="contact-side">
+    <figure class="contact-photo">${portrait('(max-width: 760px) 5.2rem, 30vw')}</figure>
+    <div class="contact-prep"><h2>${groups[0][0]}</h2>
+      <div class="reach-links"><a class="section-link" href="/resources/">Case review checklist</a><a class="section-link" href="/faq/#timing">Review timing</a><a class="section-link" href="/faq/#records-location">Sharing records</a></div>
+    </div>
+  </div>
   <div class="correspondence" id="contact">
     ${panel(false)}
-    <div class="reach-links"><a class="section-link" href="/faq/#timing">Review timing</a><a class="section-link" href="/faq/#records-location">Sharing records</a></div>
   </div>
 </div>
 </section>`,false);
 page('/privacy-policy/','Website Privacy | Crosbie Medico-Legal Consulting','How the website handles inquiries, drafts and checklist selections.',`
-<div class="wrap prose privacy">${eyebrow('Site information')}<h1>Website privacy</h1><h2>Using this website</h2><p>The <a class="inline" href="/resources/">case review checklist</a> operates in your browser. This site does not submit your selections to a case database. The site follows your device’s light or dark theme by default. If you switch to the other theme, your browser saves that choice. Switching back to your device’s theme clears the saved choice. The site’s own code includes no advertising pixels or third-party analytics. The hosting provider may process technical information such as IP addresses and access logs to deliver the site.</p>
+<section class="intro"><div class="wrap">${eyebrow('Site information')}<h1>Website privacy</h1></div></section>
+<div class="wrap"><div class="prose privacy"><h2>Using this website</h2><p>The <a class="inline" href="/resources/">case review checklist</a> operates in your browser. This site does not submit your selections to a case database. The site follows your device’s light or dark theme by default. If you switch to the other theme, your browser saves that choice. Switching back to your device’s theme clears the saved choice. The site’s own code includes no advertising pixels or third-party analytics. The hosting provider may process technical information such as IP addresses and access logs to deliver the site.</p>
 <h2>Contacting Dr. Crosbie</h2><p>${endpoint?'When you select “Send inquiry”, your browser sends your name, email address and chosen service to Formspree, along with any firm or organization name, phone number, file details (jurisdiction, approximate pages and deadline) and message you provide. Those details are optional. Formspree stores a copy and forwards your inquiry to Dr. Crosbie by email. See <a class="inline" href="https://formspree.io/legal/privacy-policy/" rel="noopener">Formspree’s privacy policy</a>. You can also email Dr. Crosbie directly.':'“Open email draft” opens your email application. Review and send the message there. You can also copy the message and address into your preferred email service. The website does not receive a copy of your draft.'} Email providers process messages sent by email.</p><p>Do not send confidential information, patient or party names, or medical records with an initial inquiry. Ask Dr. Crosbie about <a class="inline" href="/faq/#conflict-check">conflicts</a> and agree on a method of transferring records first. An inquiry alone does not confirm an engagement.</p>
 <h2>Access to case records</h2><p>${practice.location} ${practice.handling}</p>
-<h2>Communication preferences</h2><p>Text messages are used only when requested as a preferred way to communicate. Dr. Crosbie does not send marketing texts or share or sell your information to third parties for marketing purposes.</p><p>For questions about your information, contact <a class="inline" href="mailto:${email}">${email}</a>.</p></div>`,false);
+<h2>Communication preferences</h2><p>Text messages are used only when requested as a preferred way to communicate. Dr. Crosbie does not send marketing texts or share or sell your information to third parties for marketing purposes.</p><p>For questions about your information, contact <a class="inline" href="mailto:${email}">${email}</a>.</p></div></div>`,false);
 for(const path of ['/book-online/','/service-page/medical-malpractice-case-evaluation/']){
 mkdirSync('dist'+path,{recursive:true});writeFileSync('dist'+path+'index.html','<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><title>Contact Dr. Crosbie</title><meta http-equiv="refresh" content="0; url=/contact/?service=screening"><link rel="canonical" href="'+base+'/contact/"></head><body><a href="/contact/?service=screening">Discuss a case with Dr. Crosbie</a></body></html>')}
 writeFileSync('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+paths.map(p=>'\n  <url><loc>'+base+p+'</loc><lastmod>'+lastmod[p]+'</lastmod></url>').join('')+'\n</urlset>\n');

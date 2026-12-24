@@ -70,7 +70,7 @@ export function inquiryPanel({address,copyButton,lock,mail,line,practice},modal)
       <button type="button" class="section-link" id="new-inquiry">Write another message</button>
     </div>
     <noscript><p>Email Dr. Crosbie with the service you need, the jurisdiction, the approximate page count and any deadline.</p></noscript>
-    ${address('alternate-contact')}
+    ${address('alternate-contact',true,'Or email')}
     <div id="inquiry-feedback" role="status" aria-live="polite"></div>
   </div>`;
   if(!modal)return form;

@@ -16,11 +16,11 @@
 .lead-content .availability{margin-top:1.35rem}
 .lead-content .capacity:before{background:#9bdfb3;box-shadow:0 0 0 3px #98dda528}
 .lead-content .capacity+span{border-color:#82a295}
-.lead-content .actions{margin-top:1.55rem}
+.lead-content .actions{gap:1rem;margin-top:1.55rem}
 .counsel-lead .btn:not(.outline){color:#103b31}
 .counsel-lead .btn.outline{color:var(--ink);border-color:#bbcec6}
 .counsel-lead .btn.outline:hover{color:#fff;background:#25554a}
-.practice-services{display:grid;grid-template-columns:minmax(0,1fr);row-gap:clamp(1.35rem,2.1vw,2.2rem);padding-block:clamp(2.55rem,3.8vw,4rem)}
+.practice-services{display:grid;grid-template-columns:minmax(0,1fr);row-gap:clamp(1.35rem,2.1vw,2.2rem);padding-block:clamp(3.5rem,5vw,5.4rem) clamp(2.9rem,4.2vw,4.5rem)}
 .practice-services h2{font-size:clamp(2.25rem,3.3vw,3.35rem)}
 .service-foot{display:flex;align-items:center;justify-content:space-between;gap:.45rem 2.2rem;border-top:1px solid var(--line);padding-top:.95rem}
 .service-foot .section-link{flex:none}
@@ -58,11 +58,12 @@
 .counsel-comments h2,.professional-profile h2,.file-inquiries h2{font-size:clamp(2.25rem,3.3vw,3.35rem)}
 .comments-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.7rem,3.7vw,4rem);margin-top:2.2rem}
 .comments-list article{display:flex;flex-direction:column;align-items:flex-start;border-top:1px solid var(--brass);padding-top:1.35rem}
-.comments-list h3{font:400 clamp(1.55rem,2.04vw,2rem)/1.2 var(--serif);letter-spacing:-.02em}
-.comments-list .byline{font-size:.94rem;margin-top:.2rem}
+.comments-list h3{font-size:1.04rem;line-height:1.4;text-wrap:balance}
+.comments-list .byline{font-size:.94rem;margin-top:.1rem}
 .comments-list blockquote,#comment-reader blockquote{font:400 1.055rem/1.64 var(--body);letter-spacing:normal;text-wrap:pretty;color:var(--muted);margin:1rem 0 0}
-.comments-list .comment-short{margin-bottom:.55rem}
-.read-comment{display:inline-flex;align-items:center;min-height:44px;margin-top:auto;font-size:1rem;font-weight:700;color:var(--ink)}
+.comments-list blockquote{order:-1;flex:1;margin:0 0 1.35rem}
+.comments-list .comment-short{font:400 clamp(1.36rem,1.72vw,1.66rem)/1.34 var(--serif);letter-spacing:-.012em;color:var(--ink)}
+.read-comment{display:inline-flex;align-items:center;min-height:44px;margin-top:.35rem;font-size:1rem;font-weight:700;color:var(--ink)}
 .read-comment span{text-decoration:underline;text-underline-offset:.25rem;text-decoration-color:var(--brass)}
 .read-comment:hover span{text-decoration-color:currentColor}
 body:has(#comment-reader[open]){overflow:hidden}
@@ -86,19 +87,24 @@ body:has(#comment-reader[open]){overflow:hidden}
 .profile-links{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:.2rem clamp(1.6rem,3.8vw,4rem);padding-top:.85rem}
 .profile-links a{display:flex;align-items:center;min-height:44px;font-weight:700;text-decoration:underline;text-decoration-color:var(--brass);text-underline-offset:.25rem}
 .profile-links a:hover{text-decoration-color:currentColor}
-.file-inquiries{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(20rem,1fr);align-items:center;column-gap:clamp(1.7rem,5vw,6rem)}
+.file-inquiries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(1.7rem,3.7vw,4rem)}
 .file-inquiries h2{margin-bottom:1.2rem}
 .file-inquiries p{max-width:38rem;font-size:1.055rem;text-wrap:pretty}
 .file-inquiries strong{color:var(--ink)}
 .file-inquiries p+p{margin-top:.65rem}
-@media(min-width:761px){.file-contact{grid-column:2;grid-row:1 / 3}}
-.file-contact .btn{min-width:15rem}
+@media(min-width:761px){
+  .file-inquiries>div:first-child{grid-area:1 / 1 / 3 / -2}
+  .file-contact{align-self:end}
+  .file-inquiries .inquiry-links{display:grid;justify-items:start;align-content:start}
+}
+.file-contact .btn{width:100%}
 @media(max-width:930px){
   .qualification-columns{grid-template-columns:1fr;gap:0;margin-block:1rem 0}
   .qualification-columns>div{display:grid;grid-template-columns:33% 1fr;column-gap:5%;padding-block:1.2rem}
   .qualification-columns>div+div{border-top:1px solid var(--line)}
   .qualification-columns p{max-width:58ch;margin-top:0}
   .profile-links{justify-content:space-between;column-gap:1rem}
+  .file-inquiries{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
 }
 @media(max-width:1100px){
   .lead-photo figcaption{flex-direction:column;align-items:start}
@@ -118,7 +124,7 @@ body:has(#comment-reader[open]){overflow:hidden}
   .comments-list{grid-template-columns:1fr;gap:1.35rem;margin-top:1.7rem}
   .comments-list article{display:grid;grid-template-columns:33% 1fr;column-gap:5%;align-items:start;grid-template-rows:auto 1fr auto}
   .comments-list h3,.comments-list .byline{grid-column:1}
-  .comments-list blockquote{grid-column:2;grid-row:1 / 3;margin:0}
+  .comments-list blockquote{grid-column:2;grid-row:1 / 3;margin:-.2rem 0 0}
   .read-comment{grid-column:2;grid-row:3;justify-self:start;margin-top:.25rem}
 }
 @media(max-width:760px){
@@ -138,16 +144,15 @@ body:has(#comment-reader[open]){overflow:hidden}
   .lead-content .actions{margin-top:1.2rem;gap:.6rem}
   .lead-content .btn{font-size:.89rem;padding:.7rem .95rem;min-height:48px}
   .counsel-comments,.professional-profile,.file-inquiries{padding-block:2.9rem}
-  .comments-list{gap:1.6rem}
-  .comments-list article{display:block;padding-top:1.05rem}
-  .comments-list blockquote{margin-top:.7rem;font-size:1rem}
-  .comments-list .comment-short{margin-bottom:.15rem}
-  .comments-list h3{font-size:1.68rem}
+  .comments-list{gap:1.9rem}
+  .comments-list article{display:flex;padding-top:1.15rem}
+  .comments-list blockquote{margin:0 0 1rem}
   .qualification-columns{margin-top:.5rem}
   .qualification-columns>div{display:block}
   .qualification-columns p{margin-top:.45rem;font-size:1rem;line-height:1.5}
   .profile-links{justify-content:start;column-gap:1.5rem}
   .file-inquiries{grid-template-columns:minmax(0,1fr);gap:1.15rem}
+  .file-contact .btn{width:auto}
   .file-inquiries .inquiry-links{margin-top:0;border-top:1px solid var(--line);padding-top:.55rem}
   .file-inquiries p{font-size:1rem}
 }
@@ -167,8 +172,20 @@ body:has(#comment-reader[open]){overflow:hidden}
 @media screen{
   [data-theme=dark] .counsel-lead{background:linear-gradient(113deg,#0c211c,#14372d)}
   [data-theme=dark] .lead-photo img{filter:brightness(.91)}
+  [data-theme=dark] #comment-reader{--wash:#24483d;--line:#4a695f;background:#1a3b32;border:1px solid #5d7d72;border-top:3px solid var(--brass)}
+  [data-theme=dark] #comment-reader::backdrop{background:rgba(0,6,5,.72)}
 }
 @media(max-width:365px){
  .lead-title .eyebrow:before{display:none}
  .lead-title .eyebrow{letter-spacing:.045em}
+}
+@media print{
+  .counsel-lead{--ink:#123c33;--brass:#a17c40;background:none}
+  .counsel-lead :is(.lead-content>p,.eyebrow,figcaption span){color:#45524f}
+  .wrap.counsel-layout{display:grid;grid-template-columns:1fr 1.9in;column-gap:.5in}
+  .counsel-lead .capacity+span{margin-left:1.3rem;padding:0;border:0}
+  .practice-services,.counsel-comments,.professional-profile,.file-inquiries{padding-block:1rem}
+  .file-inquiries{break-inside:avoid}
+  .lead-photo:before,.file-contact{display:none}
+  .comments-list article{break-inside:avoid}
 }

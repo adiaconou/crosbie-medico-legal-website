@@ -208,8 +208,19 @@ function revealQuestion(){
   const question=byId(location.hash.slice(1));
   if(question?.tagName==='DETAILS' && question.closest('.faq-group')){
     question.open=true;
-    question.scrollIntoView({block:'start'});
+    question.scrollIntoView({block:'start',behavior:'instant'});
   }
 }
 window.addEventListener('hashchange',revealQuestion);
 revealQuestion();
+
+// Print every answer, then close the ones the visitor had closed.
+let closedAnswers=[];
+window.addEventListener('beforeprint',()=>{
+  closedAnswers=[...document.querySelectorAll('details:not([open])')];
+  for(const answer of closedAnswers)answer.open=true;
+});
+window.addEventListener('afterprint',()=>{
+  for(const answer of closedAnswers)answer.open=false;
+  closedAnswers=[];
+});

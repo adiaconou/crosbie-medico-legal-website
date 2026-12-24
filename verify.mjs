@@ -35,6 +35,9 @@ for(const file of list){
   if(target.endsWith('/'))target+='index.html';
   assert(fs.existsSync('dist'+target),file+' -> '+target);urls++;
  }
+ for(const [,set] of page.matchAll(/srcset="([^"]+)"/g))for(const entry of set.split(', ')){
+  assert(fs.existsSync('dist'+entry.split(' ')[0]),file+' -> '+entry);urls++;
+ }
 }
 for(const [,url] of fs.readFileSync('dist/style.css','utf8').matchAll(/url\((\/[^)]+)\)/g))assert(fs.existsSync('dist'+url));
 assert.equal(titles.size,10);
@@ -92,7 +95,7 @@ assert.deepEqual([...summary.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
   [...[...routing.keys()].map(slug=>'/services/'+slug+'/'),'/services/']);
 assert(summary.includes('href="/services/">Read more about services</a>'));
 const rootHome=concept;
-assert(!rootHome.includes('noindex') && rootHome.includes('href="/concept.css?v=guide2"'));
+assert(!rootHome.includes('noindex') && rootHome.includes('href="/concept.css?v=polish1"'));
 for(const [,url] of read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g))assert(url.startsWith('https://www.crosbiemedicolegal.com/'),url);
 assert(rootHome.includes('<link rel="canonical" href="https://www.crosbiemedicolegal.com/">'));
 for(const file of list)assert(!read(file).includes('chatgpt.site'),file);
