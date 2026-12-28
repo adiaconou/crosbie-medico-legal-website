@@ -103,3 +103,48 @@ assert.equal((await request(edit,env.COPY_EDITOR,{version:'2',action:'publish',c
 env.BUCKET.put=originalPut
 assert.deepEqual(await snapshot(),{})
 console.log('Verified draft list privacy, empty field edits and detection of failed persistence')
+
+// Older linked answers may include removed links and leftover punctuation.
+store.clear()
+const faqPath='/faq/?edit=1'
+const feeService='/services/emergency-medicine-expert-reports/'
+const oldFee={'0fbeaa7ffd1503511c-1':'Test fee question?','07b6f32b94d359d8b5-1':'Original hourly rate.',
+  'f648eb7220471f0f6a-1':'to request details.\u00a0','8f3379fa39c04209a4-1':'','119840423f6d4e277b-1':'.'}
+const write=async(path,version,changes,action='publish')=>{
+  const result=await request(path,env.COPY_EDITOR,{version,changes,action})
+  assert.equal(result.status,200)
+  const r=await result.json()
+  assert(r.verified)
+  return r.version
+}
+const read=async path=>(await request(path)).text()
+let rev=await write(faqPath,'',oldFee)
+for(const route of ['/faq/',feeService]){
+  const html=await read(route)
+  assert(html.includes('Test fee question?'))
+  assert(html.includes('to request details.</p>'))
+  assert(!html.includes('profile.pdf"></a>'))
+}
+const form=await (await request(faqPath,env.COPY_EDITOR)).text()
+const fields=[...form.matchAll(/<details id="[\w-]+"><summary><span data-edit-key="([^"]+)">.*?<\/summary><p><span data-edit-key="([^"]+)">/gs)]
+assert.equal(fields.length,20)
+const all=Object.fromEntries(fields.flatMap(([,q,a],i)=>[[q,'Review Q '+i],[a,'Review A '+i+' <script>alert("x")</script>']]))
+rev=await write(faqPath,rev,all,'save')
+assert((await read(feeService)).includes('Test fee question?'))
+assert.equal((await request(faqPath,owner,{action:'publish',version:'1',changes:{}})).status,409)
+rev=await write(faqPath,rev,{})
+const html=await read('/faq/')
+assert(!html.includes('<script>alert('))
+const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])
+const main=schema['@graph'].find(x=>x['@type']?.includes('FAQPage')).mainEntity
+assert.equal(main.length,20)
+for(const [i,entry] of main.entries()){
+  assert.equal(entry.name,'Review Q '+i)
+  assert.equal(entry.acceptedAnswer.text,all[fields[i][2]])
+}
+assert.equal((await Promise.all(pages.slice(-3).map(read))).join('').match(/<summary>Review Q /g).length,13)
+await write(feeService+'?edit=1','',{'answer-fees':'Local service edit'})
+await write(faqPath,rev,{'answer-fees':'New general wording'})
+assert((await read(feeService)).includes('Local service edit'))
+assert((await read('/faq/')).includes('New general wording'))
+console.log('FAQ migration, stale edits, structured data, publishing, shared copies and local overrides passed')

@@ -4,9 +4,31 @@ function send(body,status=200,type='text/plain; charset=utf-8',extra={}){
 }
 function escape(s){return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
 function render(page,values,editing){
-  return page.html.replace(/<!--copy:([\w-]+)-->(.*?)<!--endcopy-->/gs,(_,key,base)=>{
+  let html=page.html.replace(/<!--copy:([\w-]+)-->(.*?)<!--endcopy-->/gs,(_,key,base)=>{
     const value=Object.hasOwn(values,key)?escape(values[key]):base
     return editing?'<span data-edit-key="'+key+'">'+value+'</span>':value
+  })
+  if(!Object.keys(page.answers).length)return html
+  let n=0
+  return html.replace(/(<details(?: id="([\w-]+)")?><summary>.*?<\/summary><p>)(.*?)(<\/p><\/details>)/gs,(_,start,id,body,end)=>{
+    const key=id?'answer-'+id:page.related[n++]?.key
+    if(!page.answers[key])return start+body+end
+    // Resolve previous fragment edits first, then reuse only trusted template links.
+    body=body.replace(/<span data-edit-key="[\w-]+">|<\/span>/g,'')
+    // Older edits could leave an empty link and a stranded second full stop.
+    body=body.replace(/([.!?])[\s\u00a0]*<a [^>]+><\/a>\s*\.$/,'$1').replace(/<a [^>]+><\/a>/g,'')
+    if(Object.hasOwn(values,key)){
+      let rest=escape(values[key]),out=''
+      for(const [link,label] of body.matchAll(/<a [^>]+>(.*?)<\/a>/gs)){
+        if(!label)continue
+        const at=rest.indexOf(label)
+        if(at<0)continue
+        out+=rest.slice(0,at)+link
+        rest=rest.slice(at+label.length)
+      }
+      body=out+rest
+    }
+    return start+(editing?'<span data-edit-key="'+key+'">'+body+'</span>':body)+end
   })
 }
 export default {async fetch(req,env){
@@ -22,6 +44,9 @@ export default {async fetch(req,env){
       if(!record)return
       const {live}=await record.json()
       const visible=Object.fromEntries(page.keys.filter(k=>Object.hasOwn(live,k)).map(k=>[k,live[k]]))
+      for(const [key,parts] of Object.entries(page.answers)){
+        if(Object.hasOwn(visible,key))for(const part of parts)delete visible[part]
+      }
       if(Object.keys(visible).length)published[route]=visible
     }))
     return send(JSON.stringify(published,null,2),200,'application/json',{'X-Robots-Tag':'noindex'})
@@ -89,7 +114,32 @@ export default {async fetch(req,env){
       return send('Could not verify saved text.',503)
     }
   }
-  let html=render(page,editing&&state.draft?state.draft:state.live,editing)
+  const values={...(editing&&state.draft?state.draft:state.live)}
+  if(page.related.length){
+    const faq=await env.BUCKET.get('copy/v1/faq/page.json')
+    const shared=faq?(await faq.json()).live:{}
+    for(const {q,key,fields,from} of page.related){
+      if(!Object.hasOwn(values,q)&&Object.hasOwn(shared,q))values[q]=shared[q]
+      if([key,...fields].some(k=>Object.hasOwn(values,k)))continue
+      if(Object.hasOwn(shared,key))values[key]=shared[key]
+      for(const [i,k] of from.entries())if(Object.hasOwn(shared,k))values[fields[i]]=shared[k]
+    }
+  }
+  let html=render(page,values,editing)
+  if(route==='/faq/'&&Object.keys(values).length&&!editing){
+    const plain=s=>s.replace(/<[^>]*>/g,'').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&')
+    const items=[...html.matchAll(/<details id="[\w-]+"><summary>(.*?)<\/summary><p>(.*?)<\/p><\/details>/gs)]
+    html=html.replace(/<script type="application\/ld\+json">(.*?)<\/script>/s,(all,raw)=>{
+      const graph=JSON.parse(raw)
+      const entity=graph['@graph'].find(x=>x['@type']?.includes('FAQPage'))
+      if(!entity||entity.mainEntity.length!==items.length)return all
+      items.forEach(([,q,a],i)=>{
+        entity.mainEntity[i].name=plain(q)
+        entity.mainEntity[i].acceptedAnswer.text=plain(a)
+      })
+      return '<script type="application/ld+json">'+JSON.stringify(graph).replaceAll('<','\\u003c')+'</script>'
+    })
+  }
   if(editing){
     const routes=Object.keys(pages).filter(p=>pages[p].keys.length)
     // Preserve editor mode across the normal menus, deep links and new tabs.

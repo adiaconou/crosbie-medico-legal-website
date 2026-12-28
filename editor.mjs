@@ -37,11 +37,80 @@ fetch(endpoint+'&drafts=1',{cache:'no-store'}).then(r=>r.json()).then(paths=>{
   for(const path of paths)draftPages.add(path)
   labels()
 }).catch(()=>{})
+const faqForms=[]
+function setupFAQ(){
+  if(!document.querySelector('main details summary [data-edit-key]'))return
+  style.textContent+='main .faq-fields{display:grid;gap:14px;padding:20px 0;border-top:1px solid var(--line);scroll-margin-top:100px}main .faq-fields label{display:grid;gap:5px;font-size:14px;font-weight:700}main .faq-fields textarea{display:block;width:100%;font:400 17px/1.5 system-ui;color:inherit;background:transparent;resize:vertical;min-height:52px;padding:10px;border:1px solid #95845e;border-radius:6px;scroll-margin-block:25vh}main .faq-fields small{font-size:14px}main .faq-fields[hidden],main details[hidden]{display:none!important}'
+  for(const [i,detail] of [...document.querySelectorAll('main details')].entries()){
+    const question=detail.querySelector('summary [data-edit-key]')
+    const answer=detail.querySelector('p [data-edit-key]')
+    if(!question||!answer)continue
+    const box=document.createElement('div')
+    box.className='faq-fields'
+    if(initial.route!=='/faq/'&&i===0){
+      const note=document.createElement('small')
+      note.textContent='Changes here apply only to this service. '
+      const shared=document.createElement('a')
+      shared.href='/faq/?edit=1'
+      shared.textContent='Edit the shared FAQ'
+      note.append(shared)
+      box.append(note)
+    }
+    const fields=[]
+    for(const [node,title] of [[question,'Question'],[answer,'Answer']]){
+      const label=document.createElement('label')
+      label.textContent=title+' '+(i+1)
+      const field=document.createElement('textarea')
+      field.rows=title==='Question'?1:3
+      field.maxLength=5000
+      field.value=node.textContent
+      const links=[...node.querySelectorAll('a')].map(a=>a.cloneNode(true))
+      const resize=()=>{field.style.height='auto';field.style.height=(field.scrollHeight+4)+'px'}
+      const update=()=>{
+        let tail=field.value.replace(/[\r\n]+/g,' ')
+        node.replaceChildren()
+        for(const link of links){
+          const at=tail.indexOf(link.textContent)
+          if(at<0||!link.textContent)continue
+          node.append(tail.slice(0,at),link.cloneNode(true))
+          tail=tail.slice(at+link.textContent.length)
+        }
+        node.append(tail)
+        resize()
+      }
+      field.oninput=()=>{update();pending='';refresh();backup()}
+      label.append(field)
+      box.append(label)
+      if(links.length){
+        const hint=document.createElement('small')
+        hint.textContent='Keep these words to retain their links: '+links.map(a=>a.textContent).join(' · ')
+        box.append(hint)
+      }
+      fields.push({node,field,resize,update})
+    }
+    detail.before(box)
+    const id=detail.id||'related-'+(i+1)
+    faqForms.push({detail,box,id,fields})
+  }
+}
+function showFAQ(){
+  for(const {detail,box,id,fields} of faqForms){
+    if(detail.hidden!==!preview){
+      detail.hidden=!preview
+      box.hidden=preview
+      detail.id=preview?id:''
+      box.id=preview?'':id
+      if(!preview)for(const f of fields)f.resize()
+    }
+    for(const {field} of fields)field.readOnly=busy
+  }
+}
 function edits(){return Object.fromEntries(nodes.filter(n=>baseline.get(n)!==n.textContent).map(n=>[n.dataset.editKey,n.textContent]))}
 function refresh(message){
+  showFAQ()
   dirty=!!Object.keys(edits()).length
   for(const n of nodes){
-    if(preview||busy)n.removeAttribute('contenteditable')
+    if(preview||busy||n.closest('details[hidden]'))n.removeAttribute('contenteditable')
     else if(!n.isContentEditable){
       try{n.contentEditable='plaintext-only'}catch{n.contentEditable='true'}
     }
@@ -83,6 +152,7 @@ async function submit(action){
     return refresh(action==='publish'?'Publish all edits on this page for everyone?':'Discard the shared draft and your changes on this page?')
   }
   pending=''
+  for(const group of faqForms)for(const f of group.fields)if(f.field.value!==f.node.textContent)f.update()
   const changes=edits()
   if(action!=='discard'){
     const long=nodes.find(n=>n.textContent.length>5000&&baseline.get(n)!==n.textContent)
@@ -140,3 +210,8 @@ try{
     refresh('The server copy changed. Review prior edits before editing further.')
   }
 }catch{}
+
+setupFAQ()
+showFAQ()
+for(const form of faqForms)for(const f of form.fields)f.node.removeAttribute('contenteditable')
+if(faqForms.length&&location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()

@@ -18,7 +18,28 @@ for(const path of fs.readdirSync('dist',{recursive:true})){
         return '>'+left+'<!--copy:'+key+'-->'+value+'<!--endcopy-->'+right+'<'
       }))
     }))
-  pages['/'+path.slice(0,-10)]={html,keys}
+  pages['/'+path.slice(0,-10)]={html,keys,answers:{},related:[]}
+}
+// Map repeated service questions to the FAQ by their original question key.
+// Preserve the original per-page keys and URL targets.
+const questions=new Map()
+function entries(page){
+  return [...page.html.matchAll(/<details(?: id="([\w-]+)")?><summary><!--copy:([\w-]+)-->.*?<\/summary><p>(.*?)<\/p><\/details>/gs)]
+}
+function parts(body){return [...body.matchAll(/<!--copy:([\w-]+)-->/g)].map(m=>m[1])}
+for(const [,id,q,body] of entries(pages['/faq/']))questions.set(q,{id,fields:parts(body)})
+for(const [route,page] of Object.entries(pages)){
+  for(const [,id,q,body] of entries(page)){
+    const source=questions.get(q)
+    if(!source)continue
+    const key='answer-'+source.id, fields=parts(body)
+    if(fields.length!==source.fields.length)throw Error('Check FAQ mapping '+q)
+    if(body.includes('<a ')){
+      page.answers[key]=fields
+      page.keys.push(key)
+    }
+    if(!id)page.related.push({q,key,fields,from:source.fields})
+  }
 }
 const client=fs.readFileSync('editor.mjs','utf8')
 fs.mkdirSync('dist/server',{recursive:true})
