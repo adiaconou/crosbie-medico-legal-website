@@ -73,6 +73,13 @@ export default {async fetch(req,env){
   let html=render(page,editing&&state.draft?state.draft:state.live,editing)
   if(editing){
     const routes=Object.keys(pages).filter(p=>pages[p].keys.length)
+    // Preserve editor mode across the normal menus, deep links and new tabs.
+    html=html.replace(/(<a\b[^>]*?\bhref=")(\/[^"]*)"/gi,(match,prefix,href)=>{
+      const dest=new URL(href.replaceAll('&amp;','&'),url)
+      if(dest.origin!==url.origin||!routes.includes(dest.pathname))return match
+      dest.searchParams.set('edit','1')
+      return prefix+(dest.pathname+dest.search+dest.hash).replaceAll('&','&amp;')+'"'
+    })
     html=html.replace('</body>',()=>'<script type="module">const initial='+JSON.stringify({version,draft:!!state.draft,routes,route})+';\n'+client+'</script></body>')
   }
   return send(html,200,'text/html; charset=utf-8',editing?{'X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':"frame-ancestors 'none'"}:{})

@@ -3,7 +3,7 @@ document.body.append(host)
 const panel=host.attachShadow({mode:'open'})
 panel.innerHTML='<style>'+
 ':host{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:96vw;z-index:9999;font:14px/1.35 system-ui;color:#fff}div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;padding:10px;background:#102d3b;border:1px solid #70858e;box-shadow:0 5px 24px #0003;border-radius:14px}button,select,a{font:inherit;color:white;text-decoration:none;border:1px solid #78909c;border-radius:7px;background:#153848;padding:9px;cursor:pointer}select{max-width:180px}button:hover,a:hover{background:#275569}button:disabled{opacity:.48;cursor:default}button:last-of-type{background:#efd496;color:#102d3b;font-weight:bold}output{width:100%;text-align:center;padding:1px 4px 4px;color:#f6e6bf} @media(max-width:600px){button,select,a{padding:8px;font-size:13px}select{max-width:46vw}}@media print{:host{display:none}}</style>'+
-'<div role="region" aria-label="Page editor"><output aria-live="polite"></output><select aria-label="Page"></select><button id="preview">Preview</button><button id="discard">Discard</button><button id="save">Save draft</button><button id="publish">Publish</button><a>Exit</a></div>'
+'<div role="region" aria-label="Page editor"><output aria-live="polite"></output><label for="page">Edit page</label><select id="page" aria-label="Page"></select><button id="preview">Preview</button><button id="discard">Discard</button><button id="save">Save draft</button><button id="publish">Publish</button><a>Exit</a></div>'
 const $=s=>panel.querySelector(s),status=$('output'),select=$('select')
 $('a').href=initial.route
 for(const path of initial.routes){
@@ -34,6 +34,14 @@ for(const n of nodes){
   n.oninput=()=>refresh()
   n.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();n.blur()}}
   n.ondrop=e=>e.preventDefault()
+}
+// In editor mode the Contact destination is a page, not the public inquiry dialog.
+for(const link of document.querySelectorAll('a[href^="/contact/"]')){
+  link.removeAttribute('aria-haspopup')
+  link.addEventListener('click',e=>e.stopPropagation())
+}
+for(const answer of document.querySelectorAll('main details')){
+  if(answer.querySelector('[data-edit-key]'))answer.open=true
 }
 document.addEventListener('click',e=>{
   if(!preview&&e.target.closest('[data-edit-key]')){e.preventDefault();e.stopImmediatePropagation()}

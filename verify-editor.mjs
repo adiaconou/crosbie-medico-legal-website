@@ -58,3 +58,33 @@ assert.equal((await request(edit,env.COPY_EDITOR,{version:'4',action:'publish',c
 assert((await live()).includes('unpublished'))
 assert.equal((await request(edit,owner,{...input,version:'4'})).status,409)
 console.log('Shared drafts, second editor and published export verified')
+
+// Exercise each real page as the second editor, with independent in-memory storage.
+store.clear()
+const pages=['/','/about/','/contact/','/faq/','/privacy-policy/','/resources/','/services/','/services/case-screening/','/services/emergency-medicine-expert-reports/','/services/litigation-consulting/']
+const reached=new Set(['/'])
+for(const route of pages){
+  const path=route+'?edit=1'
+  const html=await (await request(path,env.COPY_EDITOR)).text()
+  assert(html.includes('aria-label="Page editor"'),route)
+  for(const [,href] of html.matchAll(/<a\b[^>]*?\bhref="([^"]+)"/g)){
+    if(!href.startsWith('/'))continue
+    const dest=new URL(href.replaceAll('&amp;','&'),url)
+    if(!pages.includes(dest.pathname))continue
+    assert.equal(dest.searchParams.get('edit'),'1',route+' -> '+href)
+    reached.add(dest.pathname)
+  }
+  assert.equal((await request(path,'visitor@example.invalid')).status,403)
+  const field=html.match(/data-edit-key="([^"]+)"/)[1]
+  const value='Updated copy for '+route
+  const save=await request(path,env.COPY_EDITOR,{version:'',action:'save',changes:{[field]:value}})
+  assert.equal(save.status,200,route)
+  assert((await (await request(path,owner)).text()).includes(value))
+  assert(!(await (await request(route)).text()).includes(value))
+  const result=await request(path,env.COPY_EDITOR,{version:(await save.json()).version,action:'publish',changes:{}})
+  assert.equal(result.status,200,route)
+  const publicHtml=await (await request(route)).text()
+  assert(publicHtml.includes(value)&&!publicHtml.includes('edit=1'),route)
+}
+assert.deepEqual(reached,new Set(pages))
+console.log('All ten pages passed navigation, draft, permissions and publication checks')
