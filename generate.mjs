@@ -113,7 +113,7 @@ const head=`<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><meta 
  window.addEventListener('storage',event=>{if(event.key===key||event.key===null){setting=event.newValue;apply()}});
 })();
 </script>
-${preload.map(font=>`<link rel="preload" href="/assets/${font}" as="font" type="font/woff" crossorigin>`).join('')}<link rel="stylesheet" href="/style.css?v=polish1">${homepage?'<link rel="stylesheet" href="/concept.css?v=polish1">':''}<script type="module" src="/site.js?v=polish1"></script><script type="application/ld+json">${structuredData({url,title,description:desc})}</script></head>`;
+${preload.map(font=>`<link rel="preload" href="/assets/${font}" as="font" type="font/woff" crossorigin>`).join('')}<link rel="stylesheet" href="/style.css?v=polish1">${homepage?'<link rel="stylesheet" href="/concept.css?v=title2">':''}<script type="module" src="/site.js?v=polish1"></script><script type="application/ld+json">${structuredData({url,title,description:desc})}</script></head>`;
 mkdirSync('dist'+url,{recursive:true});
 const html=`${head}<body>${header(url,serviceId)}<main id="main">${body}${call?callout(serviceId):''}</main>${footer(serviceId)}${url==='/contact/'?'':panel(true)}</body></html>`;
 let before='';

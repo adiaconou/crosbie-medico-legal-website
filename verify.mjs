@@ -95,7 +95,7 @@ assert.deepEqual([...summary.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
   [...[...routing.keys()].map(slug=>'/services/'+slug+'/'),'/services/']);
 assert(summary.includes('href="/services/">Read more about services</a>'));
 const rootHome=concept;
-assert(!rootHome.includes('noindex') && rootHome.includes('href="/concept.css?v=polish1"'));
+assert(!rootHome.includes('noindex') && rootHome.includes('href="/concept.css?v=title2"'));
 for(const [,url] of read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g))assert(url.startsWith('https://www.crosbiemedicolegal.com/'),url);
 assert(rootHome.includes('<link rel="canonical" href="https://www.crosbiemedicolegal.com/">'));
 for(const file of list)assert(!read(file).includes('chatgpt.site'),file);
