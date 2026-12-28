@@ -95,14 +95,18 @@ function setupFAQ(){
 }
 function showFAQ(){
   for(const {detail,box,id,fields} of faqForms){
-    if(detail.hidden!==!preview){
-      detail.hidden=!preview
+    const incomplete=fields.some(({field})=>!field.value.replace(/[\s\u200b-\u200d\ufeff]/g,''))
+    detail.hidden=!preview||incomplete
+    if(box.hidden!==preview||box.id!==id&&!preview){
       box.hidden=preview
       detail.id=preview?id:''
       box.id=preview?'':id
       if(!preview)for(const f of fields)f.resize()
     }
-    for(const {field} of fields)field.readOnly=busy
+    for(const {field} of fields){
+      field.readOnly=busy
+      field.placeholder='Hidden until both question and answer are filled in'
+    }
   }
 }
 function edits(){return Object.fromEntries(nodes.filter(n=>baseline.get(n)!==n.textContent).map(n=>[n.dataset.editKey,n.textContent]))}

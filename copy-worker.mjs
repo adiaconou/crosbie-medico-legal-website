@@ -126,13 +126,21 @@ export default {async fetch(req,env){
     }
   }
   let html=render(page,values,editing)
+  // Filter after applying saved text and inherited answers. Keep fragment
+  // targets for existing links, without a disclosure button or a blank row.
+  if(!editing&&html.includes('<details')){
+    const present=s=>s.replace(/<[^>]*>|&nbsp;|[\s\u200b-\u200d\ufeff]/gi,'').length>0
+    html=html.replace(/<details(?: id="([\w-]+)")?><summary>(.*?)<\/summary><p>(.*?)<\/p><\/details>/gs,
+      (row,id,q,a)=>present(q)&&present(a)?row:(id?'<span id="'+id+'" aria-hidden="true"></span>':''))
+  }
   if(route==='/faq/'&&Object.keys(values).length&&!editing){
     const plain=s=>s.replace(/<[^>]*>/g,'').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&')
     const items=[...html.matchAll(/<details id="[\w-]+"><summary>(.*?)<\/summary><p>(.*?)<\/p><\/details>/gs)]
     html=html.replace(/<script type="application\/ld\+json">(.*?)<\/script>/s,(all,raw)=>{
       const graph=JSON.parse(raw)
       const entity=graph['@graph'].find(x=>x['@type']?.includes('FAQPage'))
-      if(!entity||entity.mainEntity.length!==items.length)return all
+      if(!entity)return all
+      entity.mainEntity=entity.mainEntity.slice(0,items.length)
       items.forEach(([,q,a],i)=>{
         entity.mainEntity[i].name=plain(q)
         entity.mainEntity[i].acceptedAnswer.text=plain(a)

@@ -148,3 +148,29 @@ await write(faqPath,rev,{'answer-fees':'New general wording'})
 assert((await read(feeService)).includes('Local service edit'))
 assert((await read('/faq/')).includes('New general wording'))
 console.log('FAQ migration, stale edits, structured data, publishing, shared copies and local overrides passed')
+
+store.clear()
+const cleared={}
+for(const index of [13,17]){
+  cleared[fields[index][1]]=''
+  cleared[fields[index][2]]=String.fromCharCode(32,8203,32)
+}
+const draftRev=await write(faqPath,'',cleared,'save')
+const countRows=s=>(s.match(/<details\b/g)||[]).length
+assert.equal(countRows(await read('/faq/')),20)
+const hiddenRev=await write(faqPath,draftRev,{})
+const reduced=await read('/faq/')
+assert.equal(countRows(reduced),18)
+assert.equal(countRows(await read(feeService)),3)
+assert.equal(countRows(await (await request(faqPath,owner)).text()),20)
+assert(reduced.includes('id="records-location"'))
+const json=JSON.parse(reduced.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])
+const questions=json['@graph'].find(x=>x['@type']?.includes('FAQPage')).mainEntity
+assert.equal(questions.length,18)
+assert(questions.every(item=>item.name.trim()&&item.acceptedAnswer.text.trim()))
+const partial=await write(faqPath,hiddenRev,{[fields[13][1]]:'Restored?'})
+assert.equal(countRows(await read('/faq/')),18)
+await write(faqPath,partial,{[fields[13][2]]:'Yes.'})
+assert.equal(countRows(await read('/faq/')),19)
+assert.equal(countRows(await read(feeService)),4)
+console.log('Hidden rows, draft isolation, editor slots, structured data and restoration passed')
