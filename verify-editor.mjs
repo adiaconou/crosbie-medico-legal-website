@@ -88,3 +88,18 @@ for(const route of pages){
 }
 assert.deepEqual(reached,new Set(pages))
 console.log('All ten pages passed navigation, draft, permissions and publication checks')
+store.clear()
+const draftList='/?edit=1&drafts=1'
+assert.equal((await request(draftList,'visitor@example.invalid')).status,403)
+const receipt=await (await request(edit,env.COPY_EDITOR,input)).json()
+assert.deepEqual(receipt,{version:'1',verified:true,action:'save',draft:true})
+assert.deepEqual(await (await request(draftList,owner)).json(),['/'])
+assert.deepEqual(await snapshot(),{})
+const clear=await request(edit,owner,{version:'1',action:'save',changes:{[key]:''}})
+assert.equal(clear.status,200)
+const originalPut=env.BUCKET.put
+env.BUCKET.put=async()=>({etag:'3'})
+assert.equal((await request(edit,env.COPY_EDITOR,{version:'2',action:'publish',changes:{}})).status,503)
+env.BUCKET.put=originalPut
+assert.deepEqual(await snapshot(),{})
+console.log('Verified draft list privacy, empty field edits and detection of failed persistence')

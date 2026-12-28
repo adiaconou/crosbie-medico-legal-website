@@ -42,6 +42,15 @@ export default {async fetch(req,env){
   if((editing||!read)&&!owner)return send('Sign in at /edit/ with an authorized account.',403)
   if(!read&&(!editing||req.method!=='POST'||req.headers.get('origin')!==url.origin||req.headers.get('content-type')!=='application/json'||req.headers.get('x-copy-edit')!=='1'))return send('Invalid request',403)
   if(!page.keys.length)return send(page.html,200,'text/html; charset=utf-8')
+  if(read&&editing&&url.searchParams.has('drafts')){
+    const drafts=[]
+    await Promise.all(Object.entries(pages).map(async ([path,p])=>{
+      if(!p.keys.length)return
+      const obj=await env.BUCKET.get('copy/v1'+path+'page.json')
+      if(obj&&(await obj.json()).draft)drafts.push(path)
+    }))
+    return send(JSON.stringify(drafts),200,'application/json')
+  }
   const key='copy/v1'+route+'page.json'
   let record
   try{record=await env.BUCKET.get(key)}catch{
@@ -60,15 +69,25 @@ export default {async fetch(req,env){
       if(!data.changes||typeof data.changes!=='object'||Array.isArray(data.changes))return send('Invalid changes',400)
       const next={...state.draft||state.live}
       for(const [k,v] of Object.entries(data.changes)){
-        if(!page.keys.includes(k)||typeof v!=='string'||!v.trim()||v.length>5000)return send('Check for empty or overly long text.',400)
+        if(!page.keys.includes(k)||typeof v!=='string'||v.length>5000)return send('Check the edited section and its length.',400)
         next[k]=v
       }
       if(data.action==='save')state.draft=next
       else {state.live=next;state.draft=null}
     }
+    try{
     const saved=await env.BUCKET.put(key,JSON.stringify(state),{onlyIf:version?{etagMatches:version}:{etagDoesNotMatch:'*'}})
     if(!saved)return send('Another edit was saved. Reload this page.',409)
-    return send(JSON.stringify({version:saved.etag}),200,'application/json')
+    const check=await env.BUCKET.get(key)
+    if(!check||check.etag!==saved.etag||JSON.stringify(await check.json())!==JSON.stringify(state)){
+      return send('Could not verify saved text.',503)
+    }
+    console.info('Verified editor action',route,data.action)
+    return send(JSON.stringify({version:saved.etag,verified:true,action:data.action,draft:!!state.draft}),200,'application/json')
+    }catch{
+      console.error('Editor storage failure',route,data.action)
+      return send('Could not verify saved text.',503)
+    }
   }
   let html=render(page,editing&&state.draft?state.draft:state.live,editing)
   if(editing){
@@ -80,7 +99,7 @@ export default {async fetch(req,env){
       dest.searchParams.set('edit','1')
       return prefix+(dest.pathname+dest.search+dest.hash).replaceAll('&','&amp;')+'"'
     })
-    html=html.replace('</body>',()=>'<script type="module">const initial='+JSON.stringify({version,draft:!!state.draft,routes,route})+';\n'+client+'</script></body>')
+    html=html.replace('</body>',()=>'<script type="module">const initial='+JSON.stringify({version,draft:!!state.draft,routes,route,slot:email===env.COPY_OWNER?.toLowerCase()?'a':'b'})+';\n'+client+'</script></body>')
   }
   return send(html,200,'text/html; charset=utf-8',editing?{'X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':"frame-ancestors 'none'"}:{})
 }}
