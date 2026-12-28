@@ -1,0 +1,79 @@
+const types={js:'text/javascript',css:'text/css',pdf:'application/pdf',jpg:'image/jpeg',webp:'image/webp',png:'image/png',svg:'image/svg+xml',woff:'font/woff',xml:'application/xml',txt:'text/plain'}
+function send(body,status=200,type='text/plain; charset=utf-8',extra={}){
+  return new Response(body,{status,headers:{'Content-Type':type,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',...extra}})
+}
+function escape(s){return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
+function render(page,values,editing){
+  return page.html.replace(/<!--copy:([\w-]+)-->(.*?)<!--endcopy-->/gs,(_,key,base)=>{
+    const value=Object.hasOwn(values,key)?escape(values[key]):base
+    return editing?'<span data-edit-key="'+key+'">'+value+'</span>':value
+  })
+}
+export default {async fetch(req,env){
+  const url=new URL(req.url), path=url.pathname
+  const read=['GET','HEAD'].includes(req.method)
+  const email=req.headers.get('oai-authenticated-user-email')?.toLowerCase()
+  const owner=!!email && [env.COPY_OWNER,env.COPY_EDITOR].some(value=>value?.toLowerCase()===email) && !!req.headers.get('oai-authenticated-user-id')
+  if(read&&path==='/published-copy.json'){
+    const published={}
+    await Promise.all(Object.entries(pages).map(async ([route,page])=>{
+      if(!page.keys.length)return
+      const record=await env.BUCKET.get('copy/v1'+route+'page.json')
+      if(!record)return
+      const {live}=await record.json()
+      const visible=Object.fromEntries(page.keys.filter(k=>Object.hasOwn(live,k)).map(k=>[k,live[k]]))
+      if(Object.keys(visible).length)published[route]=visible
+    }))
+    return send(JSON.stringify(published,null,2),200,'application/json',{'X-Robots-Tag':'noindex'})
+  }
+  if(path==='/edit'||path==='/edit/'){
+    if(!owner&&req.headers.has('oai-authenticated-user-id'))return send('This account does not have editing access.',403)
+    return send(null,302,undefined,{Location:owner?'/?edit=1':'/signin-with-chatgpt?return_to=%2Fedit%2F'})
+  }
+  if(read&&Object.hasOwn(files,path)){
+    return send(Uint8Array.from(atob(files[path]),c=>c.charCodeAt(0)),200,types[path.split('.').pop()],{'Cache-Control':'public, max-age=600'})
+  }
+  const route=path.replace(/index\.html$/,'')
+  if(!Object.hasOwn(pages,route)){
+    if(Object.hasOwn(pages,route+'/'))return send(null,301,undefined,{Location:route+'/'+url.search})
+    return send('Page not found',404)
+  }
+  const page=pages[route], editing=url.searchParams.get('edit')==='1'
+  if((editing||!read)&&!owner)return send('Sign in at /edit/ with an authorized account.',403)
+  if(!read&&(!editing||req.method!=='POST'||req.headers.get('origin')!==url.origin||req.headers.get('content-type')!=='application/json'||req.headers.get('x-copy-edit')!=='1'))return send('Invalid request',403)
+  if(!page.keys.length)return send(page.html,200,'text/html; charset=utf-8')
+  const key='copy/v1'+route+'page.json'
+  let record
+  try{record=await env.BUCKET.get(key)}catch{
+    if(editing)return send('Storage unavailable. Please retry.',503)
+    return send(render(page,{},false),200,'text/html; charset=utf-8')
+  }
+  const state=record?await record.json():{live:{},draft:null}
+  const version=record?.etag||''
+  if(!read){
+    if(Number(req.headers.get('content-length'))>200000)return send('Page too large',413)
+    const data=await req.json().catch(()=>null)
+    if(!data||!['save','publish','discard'].includes(data.action))return send('Invalid edit',400)
+    if(data.version!==version)return send('This page changed in another tab. Reload before editing.',409)
+    if(data.action==='discard')state.draft=null
+    else{
+      if(!data.changes||typeof data.changes!=='object'||Array.isArray(data.changes))return send('Invalid changes',400)
+      const next={...state.draft||state.live}
+      for(const [k,v] of Object.entries(data.changes)){
+        if(!page.keys.includes(k)||typeof v!=='string'||!v.trim()||v.length>5000)return send('Check for empty or overly long text.',400)
+        next[k]=v
+      }
+      if(data.action==='save')state.draft=next
+      else {state.live=next;state.draft=null}
+    }
+    const saved=await env.BUCKET.put(key,JSON.stringify(state),{onlyIf:version?{etagMatches:version}:{etagDoesNotMatch:'*'}})
+    if(!saved)return send('Another edit was saved. Reload this page.',409)
+    return send(JSON.stringify({version:saved.etag}),200,'application/json')
+  }
+  let html=render(page,editing&&state.draft?state.draft:state.live,editing)
+  if(editing){
+    const routes=Object.keys(pages).filter(p=>pages[p].keys.length)
+    html=html.replace('</body>',()=>'<script type="module">const initial='+JSON.stringify({version,draft:!!state.draft,routes,route})+';\n'+client+'</script></body>')
+  }
+  return send(html,200,'text/html; charset=utf-8',editing?{'X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':"frame-ancestors 'none'"}:{})
+}}

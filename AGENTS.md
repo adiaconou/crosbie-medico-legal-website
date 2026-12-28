@@ -33,3 +33,16 @@ keep a change local or unpublished.
    pull requests, or create a new deployment just to retry GitHub. If a path
    conflicts or a check fails, report it to the owner and leave the live site
    alone. A retry skips completed releases.
+
+## Inline editor
+
+Run node build-editor.mjs and node verify-editor.mjs after generating public files
+and before packaging. The Worker serves dist content with per-page R2 overlays.
+Keep COPY_OWNER and COPY_EDITOR in hosted settings only. Both editors use /edit/.
+Before source text changes, check /published-copy.json on the live Site. It
+contains only published overrides grouped by page. Match keys against the
+data-edit-key spans in the test rendering (QA_DIR outside this repository).
+When syncing published wording into source, update the underlying templates
+and affected derivatives, then verify the resulting public copy. Changing base
+text changes its key. Check with the editors before changing base text if
+there are active drafts. Never commit draft data or generated editor previews.

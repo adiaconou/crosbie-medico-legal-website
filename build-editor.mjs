@@ -1,0 +1,27 @@
+import fs from 'node:fs'
+import {createHash} from 'node:crypto'
+const files={}, pages={}
+for(const path of fs.readdirSync('dist',{recursive:true})){
+  if(/^(server|\.openai)\//.test(path)||!fs.statSync('dist/'+path).isFile())continue
+  const data=fs.readFileSync('dist/'+path)
+  if(!path.endsWith('index.html')){files['/'+path]=data.toString('base64');continue}
+  const keys=[], counts={}
+  const html=data.toString().replace(/<main\b[^>]*>[\s\S]*?<\/main>/,main=>main.replace(
+    /<(dialog|form|script|noscript|blockquote)\b[^>]*>[\s\S]*?<\/\1>|<(h[1-6]|p|summary|li|dt|dd|small|div(?= class="(?:eyebrow|availability)"))\b([^>]*)>([\s\S]*?)<\/\2>/g,
+    (block,skip,tag,attrs,inner)=>{
+      if(skip||/byline|privacy-note|delivery-|preview-label|group-label|contact-response/.test(attrs)||/<(button|input|select)\b/.test(inner))return block
+      return block.replace(/>[^<>]+</g,chunk=>chunk.replace(/^>(\s*)(.*?)(\s*)<$/s,(all,left,value,right)=>{
+        if(!/[\p{L}\p{N}]/u.test(value)||/@/.test(value))return all
+        const hash=createHash('sha256').update(tag+':'+value).digest('hex').slice(0,18)
+        const key=hash+'-'+(counts[hash]=(counts[hash]||0)+1)
+        keys.push(key)
+        return '>'+left+'<!--copy:'+key+'-->'+value+'<!--endcopy-->'+right+'<'
+      }))
+    }))
+  pages['/'+path.slice(0,-10)]={html,keys}
+}
+const client=fs.readFileSync('editor.mjs','utf8')
+fs.mkdirSync('dist/server',{recursive:true})
+fs.mkdirSync('dist/.openai',{recursive:true})
+fs.copyFileSync('.openai/hosting.json','dist/.openai/hosting.json')
+fs.writeFileSync('dist/server/index.js','const {files,pages,client}='+JSON.stringify({files,pages,client})+';\n'+fs.readFileSync('copy-worker.mjs','utf8'))

@@ -1,1 +1,3 @@
 /.sites-runtime/
+/dist/server/
+/dist/.openai/
