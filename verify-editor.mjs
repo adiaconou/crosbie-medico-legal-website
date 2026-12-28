@@ -61,7 +61,7 @@ console.log('Shared drafts, second editor and published export verified')
 
 // Exercise each real page as the second editor, with independent in-memory storage.
 store.clear()
-const pages=['/','/about/','/contact/','/faq/','/privacy-policy/','/resources/','/services/','/services/case-screening/','/services/emergency-medicine-expert-reports/','/services/litigation-consulting/']
+const pages=['/','/about/','/contact/','/faq/','/privacy-policy/','/services/','/services/case-screening/','/services/emergency-medicine-expert-reports/','/services/litigation-consulting/']
 const reached=new Set(['/'])
 for(const route of pages){
   const path=route+'?edit=1'
@@ -87,7 +87,7 @@ for(const route of pages){
   assert(publicHtml.includes(value)&&!publicHtml.includes('edit=1'),route)
 }
 assert.deepEqual(reached,new Set(pages))
-console.log('All ten pages passed navigation, draft, permissions and publication checks')
+console.log('All nine pages passed navigation, draft, permissions and publication checks')
 store.clear()
 const draftList='/?edit=1&drafts=1'
 assert.equal((await request(draftList,'visitor@example.invalid')).status,403)
@@ -174,3 +174,15 @@ await write(faqPath,partial,{[fields[13][2]]:'Yes.'})
 assert.equal(countRows(await read('/faq/')),19)
 assert.equal(countRows(await read(feeService)),4)
 console.log('Hidden rows, draft isolation, editor slots, structured data and restoration passed')
+for(const path of ['/resources','/resources/','/resources/index.html','/resources/?edit=1']){
+  assert.equal((await request(path,owner)).status,404)
+}
+for(const path of [...pages,'/sitemap.xml']){
+  assert(!(await read(path)).includes('/resources/'))
+  assert(!(await (await request(path+'?edit=1',owner)).text()).includes('/resources/'))
+}
+store.clear()
+store.set('copy/v1/faq/page.json',{etag:'1',json:()=>({live:{'40ba71326f5f24d4d9-1':'Saved records answer.'},draft:null})})
+assert((await read('/faq/')).includes('Saved records answer.'))
+assert.equal((await snapshot())['/faq/']['answer-records'],'Saved records answer.')
+console.log('Retired routes, links, editor, sitemap and records answer verified')

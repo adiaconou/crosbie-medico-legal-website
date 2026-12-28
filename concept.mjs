@@ -89,7 +89,7 @@ export function conceptPage({eyebrow,contact,availability,profilePDF,line,icons,
       <p>Dr. Crosbie bills hourly and replies ${practice.response}. She works with you to set a completion date based on the size and scope of the review.</p>
     </div>
     <div class="file-contact">${contact()}</div>
-    <div class="inquiry-links"><a class="section-link" href="/resources/">Case review checklist</a><a class="section-link" href="/faq/">Frequently asked questions</a></div>
+    <div class="inquiry-links"><a class="section-link" href="/faq/">Frequently asked questions</a></div>
   </section>
   <script type="module" src="/concept.js?v=guide2"></script>`
 }

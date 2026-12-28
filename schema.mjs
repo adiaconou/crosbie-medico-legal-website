@@ -38,7 +38,7 @@ const website={'@type':'WebSite','@id':id('website'),url:site+'/',name:'Crosbie 
   publisher:{'@id':id('practice')},inLanguage:'en-CA'};
 
 // Breadcrumb labels for each page below the homepage.
-const sections={'/services/':'Services','/about/':'About Dr. Crosbie','/faq/':'FAQ','/resources/':'Resources',
+const sections={'/services/':'Services','/about/':'About Dr. Crosbie','/faq/':'FAQ',
   '/contact/':'Contact','/privacy-policy/':'Privacy'};
 
 export function structuredData({url,title,description}){

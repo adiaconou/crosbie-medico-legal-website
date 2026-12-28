@@ -31,6 +31,13 @@ function render(page,values,editing){
     return start+(editing?'<span data-edit-key="'+key+'">'+body+'</span>':body)+end
   })
 }
+// Read the original records paragraph when the editor has no full-answer override.
+function normalizeCopy(route,values){
+  if(route==='/faq/'&&values&&Object.hasOwn(values,'40ba71326f5f24d4d9-1')){
+    values['answer-records']??=values['40ba71326f5f24d4d9-1']
+  }
+  return values
+}
 export default {async fetch(req,env){
   const url=new URL(req.url), path=url.pathname
   const read=['GET','HEAD'].includes(req.method)
@@ -43,6 +50,7 @@ export default {async fetch(req,env){
       const record=await env.BUCKET.get('copy/v1'+route+'page.json')
       if(!record)return
       const {live}=await record.json()
+      normalizeCopy(route,live)
       const visible=Object.fromEntries(page.keys.filter(k=>Object.hasOwn(live,k)).map(k=>[k,live[k]]))
       for(const [key,parts] of Object.entries(page.answers)){
         if(Object.hasOwn(visible,key))for(const part of parts)delete visible[part]
@@ -114,7 +122,7 @@ export default {async fetch(req,env){
       return send('Could not verify saved text.',503)
     }
   }
-  const values={...(editing&&state.draft?state.draft:state.live)}
+  const values={...normalizeCopy(route,editing&&state.draft?state.draft:state.live)}
   if(page.related.length){
     const faq=await env.BUCKET.get('copy/v1/faq/page.json')
     const shared=faq?(await faq.json()).live:{}

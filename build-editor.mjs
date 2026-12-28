@@ -18,7 +18,13 @@ for(const path of fs.readdirSync('dist',{recursive:true})){
         return '>'+left+'<!--copy:'+key+'-->'+value+'<!--endcopy-->'+right+'<'
       }))
     }))
-  pages['/'+path.slice(0,-10)]={html,keys,answers:{},related:[]}
+  let template=html
+  if(path==='faq/index.html'){
+    const id=html.match(/<details id="records"><summary>.*?<\/summary><p><!--copy:([\w-]+)-->/s)[1]
+    template=html.replace('<!--copy:'+id+'-->','<!--copy:answer-records-->')
+    keys[keys.indexOf(id)]='answer-records'
+  }
+  pages['/'+path.slice(0,-10)]={html:template,keys,answers:{},related:[]}
 }
 // Map repeated service questions to the FAQ by their original question key.
 // Preserve the original per-page keys and URL targets.

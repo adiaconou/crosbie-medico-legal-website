@@ -8,7 +8,7 @@ const base=site;
 const {ubc,pubmed:pub}=links;
 const paths=[];
 // Keep each page's last-modified date in the sitemap until its HTML changes.
-const today=new Date().toLocaleDateString('en-CA');
+const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
 const previous=new Map();
 try{for(const [,loc,date] of readFileSync('dist/sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g))previous.set(loc,date)}catch{}
 const lastmod={};
@@ -31,8 +31,7 @@ line('<path d="M25 41H7V6h6m13 0h6v11M14 3h11v6H14zM13 16h12m-12 6h7m-7 6h5"/><g
 line('<path d="M16 42h16M11 45h26M24 9v33M7 13c6 0 10-4 17-4s11 4 17 4M3 13h4m34 0h4"/><circle cx="24" cy="6" r="2.7"/><g stroke="var(--brass)"><path d="M1 30 9 13l8 17m14 0 8-17 8 17M1 30h16Q9 40 1 30Zm30 0h16q-8 10-16 0Z"/></g>'),
 line('<path d="M34 36v7H6V4h20l8 8v4M26 4v9h8M12 18h12m-12 6h8m-8 6h5m-5 7q3-5 4-1t4-1"/><g stroke="var(--brass)"><path d="m24 37 1-7L40 15q2-2 4 0t0 4L29 34zm1-7 4 4m8-16 4 4m-6 6 8-8 2 2-7 7"/></g>','5 0 48 48')];
 const profilePDF='/assets/charlotte-crosbie-profile.pdf';
-const briefPDF='/assets/case-review-checklist.pdf';
-const nav=[['/','Home'],['/services/','Services'],['/about/','About Dr. Crosbie'],['/resources/','Resources'],['/faq/','FAQ']];
+const nav=[['/','Home'],['/services/','Services'],['/about/','About Dr. Crosbie'],['/faq/','FAQ']];
 const themeToggle=`<button id="theme-switch" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
 <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.6A9.2 9.2 0 0 1 9.4 3.2a9.15 9.15 0 1 0 11.4 11.4Z"/></svg>
 <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1"/></svg>
@@ -135,13 +134,13 @@ page('/','Medical Malpractice Consulting for Lawyers | Dr. Charlotte Crosbie',ho
 page('/services/','Medico-Legal Services for Counsel | Dr. Charlotte Crosbie','Compare medical malpractice screening, litigation consulting and formal emergency medicine expert opinions for law firms in Canada and the United States.',`
 ${simpleHead('For law firms in Canada and the U.S.','Medico-legal services','Dr. Crosbie reviews potential claims, advises counsel during litigation and provides independent expert opinions in emergency medicine.')}
 ${servicesList}
-<section class="wash"><div class="wrap service-followup"><div id="specialist-referrals"><h2>Specialist referrals</h2><p>${practice.referralNote} Referrals are not offered separately.</p></div><div><h2>Before sending records</h2><p>Use the <a class="inline" href="/resources/">case review checklist</a> to prepare an inquiry. Ask Dr. Crosbie about <a class="inline" href="/faq/#conflict-check">checking for conflicts</a> before sharing identifying information.</p></div></div></section>`);
+<section class="wash"><div class="wrap service-followup"><div id="specialist-referrals"><h2>Specialist referrals</h2><p>${practice.referralNote} Referrals are not offered separately.</p></div><div><h2>Before sending records</h2><p>Ask Dr. Crosbie about <a class="inline" href="/faq/#conflict-check">checking for conflicts</a> before sharing identifying information.</p></div></div></section>`);
 for(const [i,s] of services.entries()){
 page('/services/'+s.slug+'/',s.meta+' | Dr. Charlotte Crosbie',s.short,`
 <section class="intro"><div class="wrap">${eyebrow('<a href="/services/">All services</a>')}<h1>${s.title}</h1><p>${s.intro}</p><div class="service-email">${contact(s.id)}</div></div></section>
 <div class="wrap body-grid"><article class="prose">${s.sections.map(([t,p])=>`<h2>${t}</h2><p>${p}</p>`).join('')}
 <div class="example"><small>${s.note[0]}</small><p>${s.note[1]}</p><a class="section-link" href="${s.note[3]}">${s.note[2]}</a></div></article>
-<aside><div class="symbol">${icons[i]}</div><h2>At a glance</h2><h3>Who it’s for</h3><p>${s.who}</p>${s.id==='expert'?`<h3>Clinical practice</h3><p>${practice.clinicalPractice} <a href="/about/" class="inline">View qualifications</a></p>`:''}<h3>First inquiry</h3><p>${s.request}</p><h3>Fees</h3><p>Billed hourly. Ask for an estimate in your first inquiry.</p><div class="aside-links"><a href="/resources/" class="section-link">Case review checklist</a><a href="/contact/?service=cv" class="section-link">Request CV and fees</a></div></aside></div>
+<aside><div class="symbol">${icons[i]}</div><h2>At a glance</h2><h3>Who it’s for</h3><p>${s.who}</p>${s.id==='expert'?`<h3>Clinical practice</h3><p>${practice.clinicalPractice} <a href="/about/" class="inline">View qualifications</a></p>`:''}<h3>First inquiry</h3><p>${s.request}</p><h3>Fees</h3><p>Billed hourly. Ask for an estimate in your first inquiry.</p><div class="aside-links"><a href="/contact/?service=cv" class="section-link">Request CV and fees</a></div></aside></div>
 <section class="wash"><div class="wrap duo"><div class="related"><h2>Related questions</h2><a href="/faq/" class="section-link">All frequently asked questions</a></div><div>${acc(s.faq.map(n=>questions[n]),s.id)}</div></div></section>`);
 }
 page('/about/','Dr. Charlotte Crosbie | Emergency Physician and Medico-Legal Consultant','Meet Dr. Crosbie, a Canadian-trained emergency physician, educator and non-practising lawyer consulting on medical malpractice files.',`
@@ -173,12 +172,6 @@ page('/faq/','Frequently Asked Questions for Lawyers | Dr. Charlotte Crosbie','A
 <ul class="faq-topics" aria-label="FAQ topics" role="list">${faqSections.map(([id,,short])=>`<li><a class="section-link" href="#${id}">${short}</a></li>`).join('')}</ul>
 </div></section>
 ${faqSections.map(([id,label,,nums])=>`<section class="wrap duo faq-group" aria-labelledby="${id}"><h2 tabindex="-1" id="${id}"><span>${label}</span></h2><div>${acc(nums.map(n=>questions[n]),'',true)}</div></section>`).join('')}`);
-page('/resources/','Medical Malpractice Case Review Checklist for Counsel | Dr. Charlotte Crosbie','A printable case review checklist for lawyers preparing medical records, and a one-page professional profile for referrals.',`
-<section class="intro"><div class="wrap">${eyebrow('Resources for counsel')}<h1>Case review checklist</h1><p>Prepare for a review with your team. No case details are needed here. Selections reset when you reload the page.</p><div class="actions"><a class="btn" href="${briefPDF}" download>Download checklist (PDF)</a><a class="textlink" href="${profilePDF}" download>Download profile (PDF)</a></div></div></section>
-<div class="wrap body-grid checklist"><article>${groups.map(([name,items])=>`<fieldset><legend>${name}</legend>${items.map(t=>`<label><input type="checkbox" autocomplete="off"><span>${t}</span></label>`).join('')}</fieldset>`).join('')}
-<div class="actions">${contact()}<button class="textlink" id="reset" hidden>Reset checklist</button></div></article>
-<aside><h2>For your team</h2><p>Review Dr. Crosbie’s <a href="/about/" class="inline">qualifications</a> and <a class="inline" href="/services/">compare services</a> with the lawyer handling the file.</p><a class="textlink" href="/contact/?service=cv">Request CV and fees</a><h3>Privacy reminder</h3><p>Use the initial inquiry for scope and timing only. Ask about <a class="inline" href="/faq/#conflict-check">conflicts</a> and confirm <a class="inline" href="/faq/#records-location">where records may be accessed and stored</a> before transfer.</p></aside></div>`);
-
 page('/contact/','Contact Dr. Crosbie | Medico-Legal Inquiries for Lawyers','Contact Dr. Charlotte Crosbie, emergency physician and medico-legal consultant, about a file, availability, a CV or fees. Replies '+practice.response+'.',`
 <section class="contact-hero">
 <div class="wrap reach">
@@ -190,7 +183,7 @@ page('/contact/','Contact Dr. Crosbie | Medico-Legal Inquiries for Lawyers','Con
   <div class="contact-side">
     <figure class="contact-photo">${portrait('(max-width: 760px) 5.2rem, 30vw')}</figure>
     <div class="contact-prep"><h2>${groups[0][0]}</h2>
-      <div class="reach-links"><a class="section-link" href="/resources/">Case review checklist</a><a class="section-link" href="/faq/#timing">Review timing</a><a class="section-link" href="/faq/#records-location">Sharing records</a></div>
+      <div class="reach-links"><a class="section-link" href="/faq/#timing">Review timing</a><a class="section-link" href="/faq/#records-location">Sharing records</a></div>
     </div>
   </div>
   <div class="correspondence" id="contact">
@@ -198,9 +191,9 @@ page('/contact/','Contact Dr. Crosbie | Medico-Legal Inquiries for Lawyers','Con
   </div>
 </div>
 </section>`,false);
-page('/privacy-policy/','Website Privacy | Crosbie Medico-Legal Consulting','How the website handles inquiries, drafts and checklist selections.',`
+page('/privacy-policy/','Website Privacy | Crosbie Medico-Legal Consulting','How the website handles inquiries and drafts.',`
 <section class="intro"><div class="wrap">${eyebrow('Site information')}<h1>Website privacy</h1></div></section>
-<div class="wrap"><div class="prose privacy"><h2>Using this website</h2><p>The <a class="inline" href="/resources/">case review checklist</a> operates in your browser. This site does not submit your selections to a case database. The site follows your device’s light or dark theme by default. If you switch to the other theme, your browser saves that choice. Switching back to your device’s theme clears the saved choice. The site’s own code includes no advertising pixels or third-party analytics. The hosting provider may process technical information such as IP addresses and access logs to deliver the site.</p>
+<div class="wrap"><div class="prose privacy"><h2>Using this website</h2><p>The site follows your device’s light or dark theme by default. If you switch to the other theme, your browser saves that choice. Switching back to your device’s theme clears the saved choice. The site’s own code includes no advertising pixels or third-party analytics. The hosting provider may process technical information such as IP addresses and access logs to deliver the site.</p>
 <h2>Contacting Dr. Crosbie</h2><p>${endpoint?'When you select “Send inquiry”, your browser sends your name, email address and chosen service to Formspree, along with any firm or organization name, phone number, file details (jurisdiction, approximate pages and deadline) and message you provide. Those details are optional. Formspree stores a copy and forwards your inquiry to Dr. Crosbie by email. See <a class="inline" href="https://formspree.io/legal/privacy-policy/" rel="noopener">Formspree’s privacy policy</a>. You can also email Dr. Crosbie directly.':'“Open email draft” opens your email application. Review and send the message there. You can also copy the message and address into your preferred email service. The website does not receive a copy of your draft.'} Email providers process messages sent by email.</p><p>Do not send confidential information, patient or party names, or medical records with an initial inquiry. Ask Dr. Crosbie about <a class="inline" href="/faq/#conflict-check">conflicts</a> and agree on a method of transferring records first. An inquiry alone does not confirm an engagement.</p>
 <h2>Access to case records</h2><p>${practice.location} ${practice.handling}</p>
 <h2>Communication preferences</h2><p>Text messages are used only when requested as a preferred way to communicate. Dr. Crosbie does not send marketing texts or share or sell your information to third parties for marketing purposes.</p><p>For questions about your information, contact <a class="inline" href="mailto:${email}">${email}</a>.</p></div></div>`,false);

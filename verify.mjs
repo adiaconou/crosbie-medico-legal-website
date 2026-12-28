@@ -21,7 +21,7 @@ for(const file of list){
  const footer=page.split('<footer>')[1].split('</footer>')[0];
  const links=footer.split('class="footlinks"')[1].split('</div>')[0];
  assert.deepEqual([...links.matchAll(/href="([^"]+)"/g)].map(m=>m[1].split('?')[0]),
-   ['/services/','/about/','/resources/','/faq/','/contact/'],file);
+   ['/services/','/about/','/faq/','/contact/'],file);
  assert(!footer.includes('Medico-legal consulting for law firms'),file);
  assert(footer.includes('data-year') && footer.includes('href="/privacy-policy/">Privacy</a>'),file);
  assert(page.indexOf('prefers-color-scheme: dark')<page.indexOf('/style.css'));
@@ -40,7 +40,7 @@ for(const file of list){
  }
 }
 for(const [,url] of fs.readFileSync('dist/style.css','utf8').matchAll(/url\((\/[^)]+)\)/g))assert(fs.existsSync('dist'+url));
-assert.equal(titles.size,10);
+assert.equal(titles.size,9);
 console.log('Verified',titles.size,'pages,',urls,'internal paths, all fonts and two legacy paths.');
 
 // Verify that a referral reaches the relevant service from every primary entry point.
@@ -108,7 +108,7 @@ for(const pdf of ['charlotte-crosbie-profile.pdf','case-review-checklist.pdf']){
 }
 assert(rootHome.includes('© <span data-year>'));
 const mainHome=rootHome.split('<main id="main">')[1].split('</main>')[0];
-for (const target of ['/resources/','/faq/','/services/','/about/','/contact/?service=cv']){
+for (const target of ['/faq/','/services/','/about/','/contact/?service=cv']){
  assert(mainHome.includes('href="'+target+'"'),target);
 }
 
@@ -140,7 +140,7 @@ assert(new Set([...summary.matchAll(/class="service-title">(<svg.*?<\/svg>)/g)].
 for(const [,svg] of summary.matchAll(/class="service-title">(<svg.*?<\/svg>)/g))assert(read('services/index.html').includes(svg));
 const topicLinks=read('faq/index.html').split('class="faq-topics"')[1].split('</ul>')[0];
 assert.equal((topicLinks.match(/href="#/g)||[]).length,4);
-for(const path of ['index.html','about/index.html','resources/index.html']){
+for(const path of ['index.html','about/index.html']){
  const links=[...read(path).matchAll(/<a ([^>]*?\.pdf"[^>]*)>Download /g)];
  assert(links.length>0);
  for(const [,attrs] of links)assert(attrs.includes(' download'));
