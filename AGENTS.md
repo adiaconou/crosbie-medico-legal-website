@@ -38,7 +38,9 @@ keep a change local or unpublished.
 
 Run node build-editor.mjs and node verify-editor.mjs after generating public files
 and before packaging. The Worker serves dist content with per-page R2 overlays.
-Keep COPY_OWNER and COPY_EDITOR in hosted settings only. Both editors use /edit/.
+Keep COPY_OWNER, COPY_EDITOR and COPY_EDITOR_ALT in hosted settings only.
+All authorized accounts use /edit/. Browser tools are for editing page text
+and saving drafts. Keep the existing publication confirmation.
 Before source text changes, check /published-copy.json on the live Site. It
 contains only published overrides grouped by page. Match keys against the
 data-edit-key spans in the test rendering (QA_DIR outside this repository).

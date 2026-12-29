@@ -42,7 +42,8 @@ export default {async fetch(req,env){
   const url=new URL(req.url), path=url.pathname
   const read=['GET','HEAD'].includes(req.method)
   const email=req.headers.get('oai-authenticated-user-email')?.toLowerCase()
-  const owner=!!email && [env.COPY_OWNER,env.COPY_EDITOR].some(value=>value?.toLowerCase()===email) && !!req.headers.get('oai-authenticated-user-id')
+  const editorIndex=[env.COPY_OWNER,env.COPY_EDITOR,env.COPY_EDITOR_ALT].findIndex(value=>value&&value.toLowerCase()===email)
+  const canEdit=editorIndex>=0 && !!req.headers.get('oai-authenticated-user-id')
   if(read&&path==='/published-copy.json'){
     const published={}
     await Promise.all(Object.entries(pages).map(async ([route,page])=>{
@@ -60,8 +61,8 @@ export default {async fetch(req,env){
     return send(JSON.stringify(published,null,2),200,'application/json',{'X-Robots-Tag':'noindex'})
   }
   if(path==='/edit'||path==='/edit/'){
-    if(!owner&&req.headers.has('oai-authenticated-user-id'))return send('This account does not have editing access.',403)
-    return send(null,302,undefined,{Location:owner?'/?edit=1':'/signin-with-chatgpt?return_to=%2Fedit%2F'})
+    if(!canEdit&&req.headers.has('oai-authenticated-user-id'))return send('This account does not have editing access.',403)
+    return send(null,302,undefined,{Location:canEdit?'/?edit=1':'/signin-with-chatgpt?return_to=%2Fedit%2F'})
   }
   if(read&&Object.hasOwn(files,path)){
     return send(Uint8Array.from(atob(files[path]),c=>c.charCodeAt(0)),200,types[path.split('.').pop()],{'Cache-Control':'public, max-age=600'})
@@ -72,7 +73,7 @@ export default {async fetch(req,env){
     return send('Page not found',404)
   }
   const page=pages[route], editing=url.searchParams.get('edit')==='1'
-  if((editing||!read)&&!owner)return send('Sign in at /edit/ with an authorized account.',403)
+  if((editing||!read)&&!canEdit)return send('Sign in at /edit/ with an authorized account.',403)
   if(!read&&(!editing||req.method!=='POST'||req.headers.get('origin')!==url.origin||req.headers.get('content-type')!=='application/json'||req.headers.get('x-copy-edit')!=='1'))return send('Invalid request',403)
   if(!page.keys.length)return send(page.html,200,'text/html; charset=utf-8')
   if(read&&editing&&url.searchParams.has('drafts')){
@@ -165,7 +166,7 @@ export default {async fetch(req,env){
       dest.searchParams.set('edit','1')
       return prefix+(dest.pathname+dest.search+dest.hash).replaceAll('&','&amp;')+'"'
     })
-    html=html.replace('</body>',()=>'<script type="module">const initial='+JSON.stringify({version,draft:!!state.draft,routes,route,slot:email===env.COPY_OWNER?.toLowerCase()?'a':'b'})+';\n'+client+'</script></body>')
+    html=html.replace('</body>',()=>'<script type="module">const initial='+JSON.stringify({version,draft:!!state.draft,routes,route,slot:'abc'[editorIndex]})+';\n'+client+'</script></body>')
   }
   return send(html,200,'text/html; charset=utf-8',editing?{'X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':"frame-ancestors 'none'"}:{})
 }}

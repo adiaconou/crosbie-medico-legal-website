@@ -11,7 +11,7 @@ const env={COPY_OWNER:'owner@example.invalid',BUCKET:{
  store.set(k,saved);return saved
  }}}
 const url='https://example.invalid'
-const request=(path,user,body,origin=url)=>worker.fetch(new Request(url+path,{headers:{...(user?{'oai-authenticated-user-email':user,'oai-authenticated-user-id':'signed'}:{}),origin,'content-type':'application/json','x-copy-edit':'1'},method:body?'POST':'GET',body:JSON.stringify(body)}),env)
+const request=(path,user,body,origin=url,signed=true)=>worker.fetch(new Request(url+path,{headers:{...(user?{'oai-authenticated-user-email':user,...(signed?{'oai-authenticated-user-id':'signed'}:{})}:{}),origin,'content-type':'application/json','x-copy-edit':'1'},method:body?'POST':'GET',body:JSON.stringify(body)}),env)
 const owner=env.COPY_OWNER
 for(const file of fs.readdirSync('dist',{recursive:true})){
  if(/^(server|\.openai)\//.test(file)||!fs.statSync('dist/'+file).isFile())continue
@@ -59,41 +59,73 @@ assert((await live()).includes('unpublished'))
 assert.equal((await request(edit,owner,{...input,version:'4'})).status,409)
 console.log('Shared drafts, second editor and published export verified')
 
-// Exercise each real page as the second editor, with independent in-memory storage.
-store.clear()
-const pages=['/','/about/','/contact/','/faq/','/privacy-policy/','/services/','/services/case-screening/','/services/emergency-medicine-expert-reports/','/services/litigation-consulting/']
-const reached=new Set(['/'])
-for(const route of pages){
-  const path=route+'?edit=1'
-  const html=await (await request(path,env.COPY_EDITOR)).text()
-  assert(html.includes('aria-label="Page editor"'),route)
-  for(const [,href] of html.matchAll(/<a\b[^>]*?\bhref="([^"]+)"/g)){
-    if(!href.startsWith('/'))continue
-    const dest=new URL(href.replaceAll('&amp;','&'),url)
-    if(!pages.includes(dest.pathname))continue
-    assert.equal(dest.searchParams.get('edit'),'1',route+' -> '+href)
-    reached.add(dest.pathname)
+// Keep both original accounts and isolate each editor's browser recovery copy.
+const alternate='third@example.invalid'
+assert.equal((await request(edit,alternate)).status,403)
+env.COPY_EDITOR_ALT=alternate
+const editors=[owner,env.COPY_EDITOR,alternate]
+const slot=html=>JSON.parse(html.match(/const initial=(\{.*?\});/)[1]).slot
+for(const [index,user] of editors.entries()){
+  const entry=await request('/edit/',user.toUpperCase())
+  assert.equal(entry.status,302)
+  assert.equal(entry.headers.get('location'),edit)
+  const html=await (await request(edit,user.toUpperCase())).text()
+  assert.equal(slot(html),'abc'[index])
+  for(const body of [undefined,input]){
+    assert.equal((await request(edit,user,body,url,false)).status,403)
   }
-  assert.equal((await request(path,'visitor@example.invalid')).status,403)
-  const field=html.match(/data-edit-key="([^"]+)"/)[1]
-  const value='Updated copy for '+route
-  const save=await request(path,env.COPY_EDITOR,{version:'',action:'save',changes:{[field]:value}})
-  assert.equal(save.status,200,route)
-  assert((await (await request(path,owner)).text()).includes(value))
-  assert(!(await (await request(route)).text()).includes(value))
-  const result=await request(path,env.COPY_EDITOR,{version:(await save.json()).version,action:'publish',changes:{}})
-  assert.equal(result.status,200,route)
-  const publicHtml=await (await request(route)).text()
-  assert(publicHtml.includes(value)&&!publicHtml.includes('edit=1'),route)
 }
-assert.deepEqual(reached,new Set(pages))
+assert.equal((await request('/edit/','visitor@example.invalid')).status,403)
+assert.equal((await request(edit,'visitor@example.invalid',input)).status,403)
+assert.equal((await request(edit,alternate,input,'https://other.invalid')).status,403)
+console.log('All three sign-ins, isolated recovery slots and rejected requests verified')
+
+// Exercise each real page with independent in-memory storage for each additional editor.
+const pages=['/','/about/','/contact/','/faq/','/privacy-policy/','/services/','/services/case-screening/','/services/emergency-medicine-expert-reports/','/services/litigation-consulting/']
+for(const user of [env.COPY_EDITOR,alternate.toUpperCase()]){
+  store.clear()
+  const reached=new Set(['/'])
+  for(const route of pages){
+    const path=route+'?edit=1'
+    const html=await (await request(path,user)).text()
+    assert(html.includes('aria-label="Page editor"'),route)
+    for(const [,href] of html.matchAll(/<a\b[^>]*?\bhref="([^"]+)"/g)){
+      if(!href.startsWith('/'))continue
+      const dest=new URL(href.replaceAll('&amp;','&'),url)
+      if(!pages.includes(dest.pathname))continue
+      assert.equal(dest.searchParams.get('edit'),'1',route+' -> '+href)
+      reached.add(dest.pathname)
+    }
+    assert.equal((await request(path,'visitor@example.invalid')).status,403)
+    const field=html.match(/data-edit-key="([^"]+)"/)[1]
+    const value='Updated copy for '+route
+    const save=await request(path,user,{version:'',action:'save',changes:{[field]:value}})
+    assert.equal(save.status,200,route)
+    for(const peer of editors){
+      const shared=await (await request(path,peer)).text()
+      assert(shared.includes(value),route+' shared draft')
+    }
+    assert(!(await (await request(route)).text()).includes(value))
+    const result=await request(path,user,{version:(await save.json()).version,action:'publish',changes:{}})
+    assert.equal(result.status,200,route)
+    const publicHtml=await (await request(route)).text()
+    assert(publicHtml.includes(value),route)
+    assert.doesNotMatch(publicHtml,/edit=1|data-edit-key|Page editor|copy-recovery:|modelContext|registerTool|toolname=/i,route)
+    for(const peer of editors){
+      assert((await (await request(path,peer)).text()).includes(value),route+' shared publication')
+      assert.equal(await (await request(route,peer)).text(),publicHtml,route+' normal view')
+    }
+  }
+  assert.deepEqual(reached,new Set(pages))
+}
 console.log('All nine pages passed navigation, draft, permissions and publication checks')
 store.clear()
 const draftList='/?edit=1&drafts=1'
 assert.equal((await request(draftList,'visitor@example.invalid')).status,403)
 const receipt=await (await request(edit,env.COPY_EDITOR,input)).json()
 assert.deepEqual(receipt,{version:'1',verified:true,action:'save',draft:true})
-assert.deepEqual(await (await request(draftList,owner)).json(),['/'])
+for(const user of editors)assert.deepEqual(await (await request(draftList,user)).json(),['/'])
+assert.equal((await request(draftList,alternate,undefined,url,false)).status,403)
 assert.deepEqual(await snapshot(),{})
 const clear=await request(edit,owner,{version:'1',action:'save',changes:{[key]:''}})
 assert.equal(clear.status,200)
