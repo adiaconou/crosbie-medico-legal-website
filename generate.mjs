@@ -1,3 +1,7 @@
+import {compilePages} from './editor-pages.mjs';
+import {renderPage} from './copy-render.mjs';
+import {publishedCopy} from './published-copy.mjs';
+const templates={};
 import {inquiryPanel,endpoint} from './inquiry-panel.mjs';
 import {conceptPage} from './concept.mjs';
 import {structuredData} from './schema.mjs';
@@ -115,10 +119,7 @@ const head=`<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><meta 
 ${preload.map(font=>`<link rel="preload" href="/assets/${font}" as="font" type="font/woff" crossorigin>`).join('')}<link rel="stylesheet" href="/style.css?v=mdjd">${homepage?'<link rel="stylesheet" href="/concept.css?v=title2">':''}<script type="module" src="/site.js?v=mdjd"></script><script type="application/ld+json">${structuredData({url,title,description:desc})}</script></head>`;
 mkdirSync('dist'+url,{recursive:true});
 const html=`${head}<body>${header(url,serviceId)}<main id="main">${body}${call?callout(serviceId):''}</main>${footer(serviceId)}${url==='/contact/'?'':panel(true)}</body></html>`;
-let before='';
-try{before=readFileSync('dist'+url+'index.html','utf8')}catch{}
-lastmod[url]=before===html && previous.get(canonical) || today;
-writeFileSync('dist'+url+'index.html',html);
+templates[url]=html;
 }
 const eyebrow=label=>`<div class="eyebrow">${label}</div>`;
 const simpleHead=(label,h,para)=>`<section class="intro"><div class="wrap">${eyebrow(label)}<h1>${h}</h1><p>${para}</p></div></section>`;
@@ -193,6 +194,23 @@ page('/privacy-policy/','Website Privacy | Crosbie Medico-Legal Consulting','How
 <h2>Contacting Dr. Crosbie</h2><p>${endpoint?'When you select “Send inquiry”, your browser sends your name, email address and chosen service to Formspree, along with any firm or organization name, phone number, file details (jurisdiction, approximate pages and deadline) and message you provide. Those details are optional. Formspree stores a copy and forwards your inquiry to Dr. Crosbie by email. See <a class="inline" href="https://formspree.io/legal/privacy-policy/" rel="noopener">Formspree’s privacy policy</a>. You can also email Dr. Crosbie directly.':'“Open email draft” opens your email application. Review and send the message there. You can also copy the message and address into your preferred email service. The website does not receive a copy of your draft.'} Email providers process messages sent by email.</p><p>Do not send confidential information, patient or party names, or medical records with an initial inquiry. Ask Dr. Crosbie about <a class="inline" href="/faq/#conflict-check">conflicts</a> and agree on a method of transferring records first. An inquiry alone does not confirm an engagement.</p>
 <h2>Access to case records</h2><p>${practice.location} ${practice.handling}</p>
 <h2>Communication preferences</h2><p>Text messages are used only when requested as a preferred way to communicate. Dr. Crosbie does not send marketing texts or share or sell your information to third parties for marketing purposes.</p><p>For questions about your information, contact <a class="inline" href="mailto:${email}">${email}</a>.</p></div></div>`,false);
+// Match published values to the original field IDs. Fail on a stale key
+// rather than silently dropping a published edit when a template changes.
+export const pages=compilePages(templates);
+for(const [route,copy] of Object.entries(publishedCopy)){
+  for(const [key,value] of Object.entries(copy)){
+    if(!pages[route]?.keys.includes(key)||typeof value!=='string')throw Error('Check published field '+route+' '+key);
+  }
+  pages[route].defaults=copy;
+}
+for(const url of paths){
+  const html=renderPage(pages,url);
+  const file='dist'+url+'index.html';
+  let before='';
+  try{before=readFileSync(file,'utf8')}catch{}
+  lastmod[url]=before===html && previous.get(base+url) || today;
+  writeFileSync(file,html);
+}
 for(const path of ['/book-online/','/service-page/medical-malpractice-case-evaluation/']){
 mkdirSync('dist'+path,{recursive:true});writeFileSync('dist'+path+'index.html','<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><title>Contact Dr. Crosbie</title><meta http-equiv="refresh" content="0; url=/contact/?service=screening"><link rel="canonical" href="'+base+'/contact/"></head><body><a href="/contact/?service=screening">Discuss a case with Dr. Crosbie</a></body></html>')}
 writeFileSync('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+paths.map(p=>'\n  <url><loc>'+base+p+'</loc><lastmod>'+lastmod[p]+'</lastmod></url>').join('')+'\n</urlset>\n');

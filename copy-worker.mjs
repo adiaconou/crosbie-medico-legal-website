@@ -2,35 +2,6 @@ const types={js:'text/javascript',css:'text/css',pdf:'application/pdf',jpg:'imag
 function send(body,status=200,type='text/plain; charset=utf-8',extra={}){
   return new Response(body,{status,headers:{'Content-Type':type,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',...extra}})
 }
-function escape(s){return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
-function render(page,values,editing){
-  let html=page.html.replace(/<!--copy:([\w-]+)-->(.*?)<!--endcopy-->/gs,(_,key,base)=>{
-    const value=Object.hasOwn(values,key)?escape(values[key]):base
-    return editing?'<span data-edit-key="'+key+'">'+value+'</span>':value
-  })
-  if(!Object.keys(page.answers).length)return html
-  let n=0
-  return html.replace(/(<details(?: id="([\w-]+)")?><summary>.*?<\/summary><p>)(.*?)(<\/p><\/details>)/gs,(_,start,id,body,end)=>{
-    const key=id?'answer-'+id:page.related[n++]?.key
-    if(!page.answers[key])return start+body+end
-    // Resolve previous fragment edits first, then reuse only trusted template links.
-    body=body.replace(/<span data-edit-key="[\w-]+">|<\/span>/g,'')
-    // Older edits could leave an empty link and a stranded second full stop.
-    body=body.replace(/([.!?])[\s\u00a0]*<a [^>]+><\/a>\s*\.$/,'$1').replace(/<a [^>]+><\/a>/g,'')
-    if(Object.hasOwn(values,key)){
-      let rest=escape(values[key]),out=''
-      for(const [link,label] of body.matchAll(/<a [^>]+>(.*?)<\/a>/gs)){
-        if(!label)continue
-        const at=rest.indexOf(label)
-        if(at<0)continue
-        out+=rest.slice(0,at)+link
-        rest=rest.slice(at+label.length)
-      }
-      body=out+rest
-    }
-    return start+(editing?'<span data-edit-key="'+key+'">'+body+'</span>':body)+end
-  })
-}
 // Read the original records paragraph when the editor has no full-answer override.
 function normalizeCopy(route,values){
   if(route==='/faq/'&&values&&Object.hasOwn(values,'40ba71326f5f24d4d9-1')){
@@ -41,6 +12,12 @@ function normalizeCopy(route,values){
 export default {async fetch(req,env){
   const url=new URL(req.url), path=url.pathname
   const read=['GET','HEAD'].includes(req.method)
+  // Continue the existing bare-domain redirect and retain deep links.
+  if(read&&url.hostname==='crosbiemedicolegal.com'){
+    url.protocol='https:'
+    url.hostname='www.crosbiemedicolegal.com'
+    return send(null,301,undefined,{Location:url.href})
+  }
   const email=req.headers.get('oai-authenticated-user-email')?.toLowerCase()
   const editorIndex=[env.COPY_OWNER,env.COPY_EDITOR,env.COPY_EDITOR_ALT].findIndex(value=>value&&value.toLowerCase()===email)
   const canEdit=editorIndex>=0 && !!req.headers.get('oai-authenticated-user-id')
@@ -89,7 +66,7 @@ export default {async fetch(req,env){
   let record
   try{record=await env.BUCKET.get(key)}catch{
     if(editing)return send('Storage unavailable. Please retry.',503)
-    return send(render(page,{},false),200,'text/html; charset=utf-8')
+    return send(renderPage(pages,route),200,'text/html; charset=utf-8')
   }
   const state=record?await record.json():{live:{},draft:null}
   const version=record?.etag||''
@@ -123,40 +100,17 @@ export default {async fetch(req,env){
       return send('Could not verify saved text.',503)
     }
   }
-  const values={...normalizeCopy(route,editing&&state.draft?state.draft:state.live)}
+  const values=normalizeCopy(route,editing&&state.draft?state.draft:state.live)
+  let shared={}
   if(page.related.length){
-    const faq=await env.BUCKET.get('copy/v1/faq/page.json')
-    const shared=faq?(await faq.json()).live:{}
-    for(const {q,key,fields,from} of page.related){
-      if(!Object.hasOwn(values,q)&&Object.hasOwn(shared,q))values[q]=shared[q]
-      if([key,...fields].some(k=>Object.hasOwn(values,k)))continue
-      if(Object.hasOwn(shared,key))values[key]=shared[key]
-      for(const [i,k] of from.entries())if(Object.hasOwn(shared,k))values[fields[i]]=shared[k]
+    try{
+      const faq=await env.BUCKET.get('copy/v1/faq/page.json')
+      if(faq)shared=normalizeCopy('/faq/',(await faq.json()).live)
+    }catch{
+      if(editing)return send('Storage unavailable. Please retry.',503)
     }
   }
-  let html=render(page,values,editing)
-  // Filter after applying saved text and inherited answers. Keep fragment
-  // targets for existing links, without a disclosure button or a blank row.
-  if(!editing&&html.includes('<details')){
-    const present=s=>s.replace(/<[^>]*>|&nbsp;|[\s\u200b-\u200d\ufeff]/gi,'').length>0
-    html=html.replace(/<details(?: id="([\w-]+)")?><summary>(.*?)<\/summary><p>(.*?)<\/p><\/details>/gs,
-      (row,id,q,a)=>present(q)&&present(a)?row:(id?'<span id="'+id+'" aria-hidden="true"></span>':''))
-  }
-  if(route==='/faq/'&&Object.keys(values).length&&!editing){
-    const plain=s=>s.replace(/<[^>]*>/g,'').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&')
-    const items=[...html.matchAll(/<details id="[\w-]+"><summary>(.*?)<\/summary><p>(.*?)<\/p><\/details>/gs)]
-    html=html.replace(/<script type="application\/ld\+json">(.*?)<\/script>/s,(all,raw)=>{
-      const graph=JSON.parse(raw)
-      const entity=graph['@graph'].find(x=>x['@type']?.includes('FAQPage'))
-      if(!entity)return all
-      entity.mainEntity=entity.mainEntity.slice(0,items.length)
-      items.forEach(([,q,a],i)=>{
-        entity.mainEntity[i].name=plain(q)
-        entity.mainEntity[i].acceptedAnswer.text=plain(a)
-      })
-      return '<script type="application/ld+json">'+JSON.stringify(graph).replaceAll('<','\\u003c')+'</script>'
-    })
-  }
+  let html=renderPage(pages,route,values,shared,editing)
   if(editing){
     const routes=Object.keys(pages).filter(p=>pages[p].keys.length)
     // Preserve editor mode across the normal menus, deep links and new tabs.

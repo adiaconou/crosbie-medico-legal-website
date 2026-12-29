@@ -44,7 +44,9 @@ and saving drafts. Keep the existing publication confirmation.
 Before source text changes, check /published-copy.json on the live Site. It
 contains only published overrides grouped by page. Match keys against the
 data-edit-key spans in the test rendering (QA_DIR outside this repository).
-When syncing published wording into source, update the underlying templates
-and affected derivatives, then verify the resulting public copy. Changing base
-text changes its key. Check with the editors before changing base text if
+When importing editor changes, merge only published values from this export into
+published-copy.mjs by page and key, including empty strings. The export omits
+fields that exist only in the repository. Keep the underlying field identities
+stable. Generate the site, run the editor build and verify the rendered pages
+and FAQ metadata. Changing base text changes its key. Check with the editors before changing base text if
 there are active drafts. Never commit draft data or generated editor previews.

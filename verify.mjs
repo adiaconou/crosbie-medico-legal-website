@@ -69,6 +69,8 @@ for(const file of list.filter(f=>!f.includes('book-online')&&!f.includes('servic
 console.log('Verified service-aware header, body and footer routes, five inquiry types, address and copy controls.');
 
 import {practice,questions} from './content.mjs';
+import {publishedCopy} from './published-copy.mjs';
+const publicFAQ=publishedCopy['/faq/'];
 const read=path=>fs.readFileSync('dist/'+path,'utf8');
 const concept=read('index.html');
 assert(!fs.existsSync('dist/homepage-preview'));
@@ -78,9 +80,9 @@ for(const file of ['index.html','contact/index.html','faq/index.html']){
  if(practice.accepting)assert(/accepting new files/i.test(page),file);
  assert(!/\$\s*\d|flat fee/i.test(page),file);
 }
-assert(read('faq/index.html').includes(practice.fees));
+assert(read('faq/index.html').includes(publicFAQ['answer-fees']));
 for(const slug of routing.keys())assert(read('services/'+slug+'/index.html').includes('Billed hourly'),slug);
-assert(read('faq/index.html').includes(practice.review));
+assert(read('faq/index.html').includes(publicFAQ['554340fd558ed66907-1']));
 const contactSide=contact.split('<div class="contact-side">')[1].split('<div class="correspondence"')[0];
 assert.match(contactSide,/<figure class="contact-photo">[\s\S]*?<img /);
 assert.doesNotMatch(contactSide,/<a\b|<h2\b|contact-prep|reach-links/);
@@ -133,10 +135,10 @@ for(const fact of ['Royal College of Physicians and Surgeons of Canada','America
 assert(!/areas of clinical (experience|expertise)/i.test(concept));
 for(const file of ['index.html','about/index.html','faq/index.html','services/emergency-medicine-expert-reports/index.html']){
  const main=read(file).split('<main id="main">')[1].split('</main>')[0];
- assert(main.includes(practice.clinicalPractice),file+' missing clinical practice locations');
+ assert(/Seattle.*Vancouver/.test(main),file+' missing clinical practice locations');
 }
 // Clinical locations appear once on the homepage, in the qualifications section.
-assert.equal(mainHome.split(practice.clinicalPractice).length,2);
+assert.equal(mainHome.split('Seattle and Metro Vancouver').length,2);
 assert(qualifications.includes('certified by the Royal College'));
 assert.equal((summary.match(/class="service-title"><svg aria-hidden="true"/g)||[]).length,3);
 assert(new Set([...summary.matchAll(/class="service-title">(<svg.*?<\/svg>)/g)].map(m=>m[1])).size===3);
@@ -147,7 +149,7 @@ assert(!fs.existsSync('dist/assets/charlotte-crosbie-profile.pdf'));
 for(const path of [...list,'inquiry.js']){
  assert(!/charlotte-crosbie-profile|download profile|service=cv|value="cv"|request CV|CV and fee/i.test(read(path)),path);
 }
-assert(read('about/index.html').includes(practice.consultingArea));
+assert(read('about/index.html').includes('consult with law firms across Canada and the United States by phone and video.'));
 const newFile=concept.split('id="new-file-heading"')[1].split('</section>')[0];
 assert(newFile.includes('data-draft="other"') && newFile.includes('Contact Dr. Crosbie'));
 assert(!newFile.includes('mailto:') && !newFile.includes('data-copy="address"'));
@@ -174,7 +176,7 @@ console.log('Verified three original testimonials, author assignments and verbat
 for(const href of ['/about/'])assert(qualifications.includes('href="'+href+'"'),href);
 const hero=mainHome.split('</section>')[0];
 assert(!hero.includes('Seattle') && hero.includes('non-practising lawyer') && hero.includes('Canada and the United States'));
-assert(qualifications.includes(practice.clinicalPractice) && qualifications.includes('American Academy of Emergency Medicine'));
+assert(qualifications.includes('Seattle and Metro Vancouver') && qualifications.includes('American Academy of Emergency Medicine'));
 assert(hero.includes('class="btn outline" href="#services">View services'));
 assert(!hero.includes('id="guide-open"') && !hero.includes('Ask about the practice'));
 assert(!hero.includes(practice.email) && !hero.includes('data-copy="address"'));
@@ -189,15 +191,24 @@ assert(hero.includes(practice.response));
 assert.equal((hero.match(/class="btn"/g)||[]).length,1);
 assert(hero.includes('data-draft="intro"') && hero.includes('href="/contact/?service=intro"'));
 assert(!/<(?:input|form|textarea|dialog)\b/.test(hero));
-assert(summary.includes(practice.referralNote));
+assert(summary.includes(publishedCopy['/']['a126f7421e1184620f-1']));
 assert(read('services/index.html').includes(practice.referralNote));
 assert(read('faq/index.html').includes(practice.referralScope));
 assert(!contact.includes('value="referral"') && !read('site.js').includes('referral:'));
 for(const file of list)assert(!/service=referral|Ask about a referral/.test(read(file)),file);
 assert(!/fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|innerHTML|\.cookie|WebSocket|location\./.test(read('concept.js')));
-// Every FAQ entry renders on the FAQ page.
-for (const [q,a] of questions) assert(read('faq/index.html').includes('<summary>'+q+'</summary><p>'+a+'</p>'),q);
-console.log('Checked reply and review language and all',questions.length,'FAQ answers.');
+// Verify every published field, including text split by trusted inline links.
+for(const [route,copy] of Object.entries(publishedCopy)){
+  const html=read(route.slice(1)+'index.html');
+  const main=html.split('<main id="main">')[1].split('</main>')[0];
+  const plain=main.replace(/<[^>]*>/g,'').replaceAll('&amp;','&').replaceAll('&lt;','<').replaceAll('&gt;','>');
+  for(const [key,value] of Object.entries(copy))assert(plain.includes(value),route+' '+key);
+}
+const visibleFAQ=[...read('faq/index.html').matchAll(/<details id="([\w-]+)"><summary>(.*?)<\/summary><p>(.*?)<\/p><\/details>/gs)];
+const hiddenFAQ=['trial-attendance','records-location','records'];
+for(const id of hiddenFAQ)assert(read('faq/index.html').includes('<span id="'+id+'" aria-hidden="true"></span>'),id);
+assert.equal(visibleFAQ.length,questions.length-hiddenFAQ.length);
+console.log('Checked published wording and all',visibleFAQ.length,'visible FAQ answers.');
 
 // The emblem paths must stay the same in every lockup and colour scheme.
 const pathsOf=svg=>Array.from(svg.matchAll(/<path [^>]*?\bd="([^"]+)"/g),m=>m[1]);
@@ -304,25 +315,25 @@ assert(read('site.js').includes('dialog.showModal()'));
 assert(!fs.existsSync('dist/sizes.html'));
 console.log('Verified',draftsChecked,'contextual inquiry links, five inquiry types, the name and file detail fields and safe fallback for unknown links.');
 assert(read('services/case-screening/index.html').includes(practice.findings));
-assert(read('faq/index.html').includes(practice.handling));
+assert(read('privacy-policy/index.html').includes(practice.handling));
 for(const file of ['concept.js'])assert(!/fetch|XMLHttpRequest|sendBeacon|WebSocket/.test(read(file)));
 console.log('Checked privacy wording and confirmed questions stay local.');
 // Accuracy checks against the original /about, /services and /faq and approved updates.
 const about=read('about/index.html');
-for(const term of ['Schulich School of Law','George O. Forsyth Essay Prize for Excellence in Legal Research and Writing','Alistair Fraser Scholarship in Law','Stewart McKelvey in Halifax from 2011 to 2012','Vancouver General Hospital','June 2021','grand rounds','University of Washington School of Medicine','Society for Academic Emergency Medicine Award for Excellence in Emergency Medicine','Canadian Medical Protective Association','CMAJ Open','quaternary care','advised counsel on medical malpractice files since 2021'])assert(about.includes(term),term);
+for(const term of ['Schulich School of Law','George O. Forsyth Essay Prize for Excellence in Legal Research and Writing','Alistair Fraser Scholarship in Law','Stewart McKelvey in Halifax from 2011 to 2012','Vancouver General Hospital','June 2021','continues to teach and lecture on medico-legal topics at UBC','University of Washington School of Medicine','Society for Academic Emergency Medicine Award for Excellence in Emergency Medicine','Canadian Medical Protective Association','CMAJ Open','quaternary care','assisted counsel on medical malpractice files since 2021'])assert(about.includes(term),term);
 for(const t of [about,qualifications]){
  assert(t.includes('serves on the clinical faculty')&&t.includes('University of Washington'));
 }
-for(const [topic,answer] of [['billing',practice.screeningBilling],['records',practice.records],['patients',practice.eligibility],['area',practice.serviceArea]]){
+for(const [topic,answer] of [['billing',publicFAQ['30d6b90b900cfd0ff4-1']],['records',publicFAQ['724c76611525b164b2-1']],['patients',publicFAQ['376cd9d46717677ed5-1']],['area',publicFAQ['bc7ffbc4aafc1af473-1']]]){
  assert(read('faq/index.html').includes(answer),topic);
 }
 for(const slug of ['index.html','services/index.html','services/emergency-medicine-expert-reports/index.html','contact/index.html','inquiry.js','about/index.html','faq/index.html']){
  assert(!/previously served|has also served|fee schedule|review of another|review another expert|value="review"|cancellation terms|provides her CV|illustrative question/i.test(read(slug)),slug);
 }
-assert.equal((read('faq/index.html').match(/<details /g)||[]).length,questions.length);
+assert.equal((read('faq/index.html').match(/<details /g)||[]).length,visibleFAQ.length);
 assert(read('services/case-screening/index.html').includes('consult a specialist colleague informally'));
 assert(read('services/litigation-consulting/index.html').includes('She does not draft legal documents.'));
-console.log('Verified restored biography, scope limits and all',questions.length,'FAQ entries.');
+console.log('Verified restored biography, scope limits and all',visibleFAQ.length,'visible FAQ entries.');
 
 // Structured data: every page shares the practice, person and website, and adds its own nodes.
 import {services as serviceList,site} from './content.mjs';
@@ -353,7 +364,12 @@ for(const file of pageList){
  if(path==='/about/')assert(pageNode['@type'].includes('ProfilePage'));
  if(path==='/faq/'){
   assert(pageNode['@type'].includes('FAQPage'));
-  assert.equal(pageNode.mainEntity.length,questions.length);
+  assert.equal(pageNode.mainEntity.length,visibleFAQ.length);
+  for(const [i,[,id,q,a]] of visibleFAQ.entries()){
+    const entry=pageNode.mainEntity[i];
+    assert.equal(entry.name,q,id);
+    assert.equal(entry.acceptedAnswer.text,a.replace(/<[^>]*>/g,''),id);
+  }
   for(const q of pageNode.mainEntity)assert(!/[<>]/.test(q.acceptedAnswer.text),q.name);
  }
  nodes+=graph.length;

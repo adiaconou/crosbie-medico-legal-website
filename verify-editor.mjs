@@ -186,12 +186,22 @@ assert((await read('/faq/')).includes('New general wording'))
 console.log('FAQ migration, stale edits, structured data, publishing, shared copies and local overrides passed')
 
 store.clear()
+// Restore the three hidden pairs in test storage, then exercise hiding
+// and restoring rows without changing the 20 editor slots.
+const baseline=await read('/faq/')
+assert.equal((baseline.match(/<details\b/g)||[]).length,17)
+const restored={}
+for(const index of [13,17,19]){
+  restored[fields[index][1]]='Test question '+index
+  restored[fields[index][2]]='Test answer '+index
+}
+const restoredVersion=await write(faqPath,'',restored)
 const cleared={}
 for(const index of [13,17]){
   cleared[fields[index][1]]=''
   cleared[fields[index][2]]=String.fromCharCode(32,8203,32)
 }
-const draftRev=await write(faqPath,'',cleared,'save')
+const draftRev=await write(faqPath,restoredVersion,cleared,'save')
 const countRows=s=>(s.match(/<details\b/g)||[]).length
 assert.equal(countRows(await read('/faq/')),20)
 const hiddenRev=await write(faqPath,draftRev,{})
@@ -218,7 +228,30 @@ for(const path of [...pages,'/sitemap.xml']){
   assert(!(await (await request(path+'?edit=1',owner)).text()).includes('/resources/'))
 }
 store.clear()
-store.set('copy/v1/faq/page.json',{etag:'1',json:()=>({live:{'40ba71326f5f24d4d9-1':'Saved records answer.'},draft:null})})
+store.set('copy/v1/faq/page.json',{etag:'1',json:()=>({live:{[fields[19][1]]:'Records?', '40ba71326f5f24d4d9-1':'Saved records answer.'},draft:null})})
 assert((await read('/faq/')).includes('Saved records answer.'))
 assert.equal((await snapshot())['/faq/']['answer-records'],'Saved records answer.')
 console.log('Retired routes, links, editor, sitemap and records answer verified')
+
+// A public checkout, unavailable storage and restored published data
+// must all serve identical copy, including shared FAQ answers and metadata.
+import {publishedCopy} from './published-copy.mjs'
+store.clear()
+const offline={BUCKET:{get:async()=>{throw Error('offline')}}}
+for(const [route,live] of Object.entries(publishedCopy)){
+  store.set('copy/v1'+route+'page.json',{etag:'1',json:()=>({live:{...live},draft:null})})
+}
+assert.deepEqual(await snapshot(),publishedCopy)
+for(const route of pages){
+  const expected=fs.readFileSync('dist'+route+'index.html','utf8')
+  assert.equal(await read(route),expected,route+' with live overrides')
+  const fallback=await worker.fetch(new Request(url+route),offline)
+  assert.equal(await fallback.text(),expected,route+' without storage')
+}
+console.log('Published copy matches the repository on all nine pages, with and without hosted storage')
+
+const apex=await worker.fetch(new Request('https://crosbiemedicolegal.com/contact/?service=expert'),env)
+assert.equal(apex.status,301)
+assert.equal(apex.headers.get('location'),'https://www.crosbiemedicolegal.com/contact/?service=expert')
+assert.equal((await worker.fetch(new Request(apex.headers.get('location')),env)).status,200)
+console.log('Verified apex redirects to www with the same path and query')
