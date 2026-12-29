@@ -20,7 +20,7 @@ const counselComments=testimonials.map(({name,role,excerpt,text})=>`
         <button type="button" class="read-comment" aria-label="Read more from ${escapeText(name)}" aria-haspopup="dialog" aria-controls="comment-reader" hidden><span>Read more</span></button>
       </article>`).join('');
 
-export function conceptPage({eyebrow,contact,availability,profilePDF,line,icons,portrait}){
+export function conceptPage({eyebrow,contact,availability,line,icons,portrait}){
   return `<section class="counsel-lead"><div class="wrap counsel-layout">
     <div class="lead-title">${eyebrow('For law firms in Canada and the U.S.')}
       <h1>Medical malpractice<br> <em>consulting</em></h1>
@@ -77,8 +77,6 @@ export function conceptPage({eyebrow,contact,availability,profilePDF,line,icons,
       </div>
       <div class="profile-links">
         <a href="/about/">View full qualifications</a>
-        <a href="${profilePDF}" download>Download profile (PDF)</a>
-        <a href="/contact/?service=cv">Request CV and fees</a>
       </div>
     </div>
   </section>

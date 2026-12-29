@@ -17,20 +17,19 @@ const emblem = readFileSync('dist/assets/brand/Crosbie-Emblem.svg','utf8');
 const darkEmblem = readFileSync('dist/assets/brand/Crosbie-Emblem-Dark.svg','utf8');
 const darkColours = Array.from(darkEmblem.matchAll(/<g id="([^"]+)" fill="(#[0-9A-F]+)"/gi),
   ([,id,fill]) => '#'+id+'{fill:'+fill+'}').join('');
-const mark = emblem.replace('width="600" height="632" viewBox="0 0 600 632"','width="632" height="632" viewBox="-16 0 632 632"')
+const mark = emblem.replace('width="436" height="478" viewBox="70 122 436 478"','width="478" height="478" viewBox="49 122 478 478"')
   .replace('</title>', '</title><style>@media (prefers-color-scheme: dark){'+darkColours+'}</style>');
 writeFileSync('dist/assets/mark.svg',mark);
-const brand=`<a class="brand" href="/" aria-label="Crosbie Medico-Legal home">
-<img class="brand-light" src="/assets/brand/Crosbie-Horizontal.svg" width="1776" height="632" alt="">
-<img class="brand-dark" src="/assets/brand/Crosbie-Horizontal-Dark.svg" width="1776" height="632" alt=""></a>`;
-const printBrand=`<img class="print-brand" src="/assets/brand/Crosbie-Stacked.svg" width="1440" height="924" alt="Dr. Charlotte Crosbie, MD, JD — Medico-Legal Consulting" fetchpriority="low">`;
+const brand=`<a class="brand" href="/" aria-label="Crosbie MD·JD Medico-Legal home">
+<img class="brand-light" src="/assets/brand/Crosbie-Horizontal.svg?v=mdjd" width="2042" height="478" alt="">
+<img class="brand-dark" src="/assets/brand/Crosbie-Horizontal-Dark.svg?v=mdjd" width="2042" height="478" alt=""></a>`;
+const printBrand=`<img class="print-brand" src="/assets/brand/Crosbie-Stacked.svg?v=mdjd" width="1565" height="949" alt="Dr. Charlotte Crosbie, MD, JD — Medico-Legal Consulting" fetchpriority="low">`;
 const line=(body,v='0 0 48 48')=>`<svg aria-hidden="true" fill="none" viewBox="${v}" stroke-linejoin="round" stroke-linecap="round" stroke="currentColor" stroke-width="1.6">${body}</svg>`;
 const mail=line('<rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7L21 6"/>','0 0 24 24');
 const icons=[
 line('<path d="M25 41H7V6h6m13 0h6v11M14 3h11v6H14zM13 16h12m-12 6h7m-7 6h5"/><g stroke="var(--brass)"><circle cx="31" cy="30" r="9.5"/><path d="m38 37 7 7m-19-14h3l2-4 2 8 1.8-4H37"/></g>','6 0 48 48'),
 line('<path d="M16 42h16M11 45h26M24 9v33M7 13c6 0 10-4 17-4s11 4 17 4M3 13h4m34 0h4"/><circle cx="24" cy="6" r="2.7"/><g stroke="var(--brass)"><path d="M1 30 9 13l8 17m14 0 8-17 8 17M1 30h16Q9 40 1 30Zm30 0h16q-8 10-16 0Z"/></g>'),
 line('<path d="M34 36v7H6V4h20l8 8v4M26 4v9h8M12 18h12m-12 6h8m-8 6h5m-5 7q3-5 4-1t4-1"/><g stroke="var(--brass)"><path d="m24 37 1-7L40 15q2-2 4 0t0 4L29 34zm1-7 4 4m8-16 4 4m-6 6 8-8 2 2-7 7"/></g>','5 0 48 48')];
-const profilePDF='/assets/charlotte-crosbie-profile.pdf';
 const nav=[['/','Home'],['/services/','Services'],['/about/','About Dr. Crosbie'],['/faq/','FAQ']];
 const themeToggle=`<button id="theme-switch" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
 <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.6A9.2 9.2 0 0 1 9.4 3.2a9.15 9.15 0 1 0 11.4 11.4Z"/></svg>
@@ -76,8 +75,8 @@ paths.push(url);
 const canonical=base+url;
 const serviceId=services.find(s=>url==='/services/'+s.slug+'/')?.id;
 const head=`<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title}</title><meta name="description" content="${desc}"><link rel="canonical" href="${canonical}"><link rel="icon" type="image/svg+xml" href="/assets/mark.svg?v=cc"><link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/touch-icon.png">
-<meta name="theme-color" content="#123e35"><meta name="referrer" content="strict-origin-when-cross-origin"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website"><meta property="og:url" content="${canonical}"><meta property="og:site_name" content="Crosbie Medico-Legal"><meta property="og:image" content="${base}/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Dr. Charlotte Crosbie, medical malpractice consulting for law firms in Canada and the U.S."><meta property="og:locale" content="en_CA"><meta name="twitter:card" content="summary_large_image">
+<title>${title}</title><meta name="description" content="${desc}"><link rel="canonical" href="${canonical}"><link rel="icon" type="image/svg+xml" href="/assets/mark.svg?v=mdjd"><link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/touch-icon.png?v=mdjd">
+<meta name="theme-color" content="#123e35"><meta name="referrer" content="strict-origin-when-cross-origin"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website"><meta property="og:url" content="${canonical}"><meta property="og:site_name" content="Crosbie Medico-Legal"><meta property="og:image" content="${base}/assets/social-card.png?v=mdjd"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Dr. Charlotte Crosbie, medical malpractice consulting for law firms in Canada and the U.S."><meta property="og:locale" content="en_CA"><meta name="twitter:card" content="summary_large_image">
 <script>
 (()=>{
  const root=document.documentElement,device=window.matchMedia('(prefers-color-scheme: dark)');
@@ -113,7 +112,7 @@ const head=`<!DOCTYPE html><html lang="en-CA"><head><meta charset="utf-8"><meta 
  window.addEventListener('storage',event=>{if(event.key===key||event.key===null){setting=event.newValue;apply()}});
 })();
 </script>
-${preload.map(font=>`<link rel="preload" href="/assets/${font}" as="font" type="font/woff" crossorigin>`).join('')}<link rel="stylesheet" href="/style.css?v=polish1">${homepage?'<link rel="stylesheet" href="/concept.css?v=title2">':''}<script type="module" src="/site.js?v=polish1"></script><script type="application/ld+json">${structuredData({url,title,description:desc})}</script></head>`;
+${preload.map(font=>`<link rel="preload" href="/assets/${font}" as="font" type="font/woff" crossorigin>`).join('')}<link rel="stylesheet" href="/style.css?v=mdjd">${homepage?'<link rel="stylesheet" href="/concept.css?v=title2">':''}<script type="module" src="/site.js?v=mdjd"></script><script type="application/ld+json">${structuredData({url,title,description:desc})}</script></head>`;
 mkdirSync('dist'+url,{recursive:true});
 const html=`${head}<body>${header(url,serviceId)}<main id="main">${body}${call?callout(serviceId):''}</main>${footer(serviceId)}${url==='/contact/'?'':panel(true)}</body></html>`;
 let before='';
@@ -128,7 +127,7 @@ const servicesList=`<section class="wrap services" id="services" aria-label="Con
 const portrait=(sizes,attributes='')=>`<picture><source type="image/webp" sizes="${sizes}" srcset="${[240,480,960].map(width=>`/assets/charlotte-crosbie-${width}.webp ${width}w`).join(', ')}"><img ${attributes}src="/assets/charlotte-crosbie.jpg" width="1204" height="1418" alt="Dr. Charlotte Crosbie"></picture>`;
 const faqKeys=['eligibility','specialties','counsel','records','timing','availability','email-inquiry','location','fees','advice','specialist-referrals','conflict-check','choosing-a-service','records-location','expert-role','trial-attendance','incomplete-records','screening-findings','discovery-preparation','screening-fees'];
 const acc=(arr,id,linked=false)=>arr.map(([q,a])=>`<details${linked?' id="'+faqKeys[questions.findIndex(pair=>pair[0]===q)]+'"':''}><summary>${q}</summary><p>${a.replaceAll('href="/contact/"','href="'+contactUrl(id)+'"')}</p></details>`).join('');
-const homepageBody=conceptPage({eyebrow,contact,availability,profilePDF,line,icons,portrait});
+const homepageBody=conceptPage({eyebrow,contact,availability,line,icons,portrait});
 const homepageDescription='Case screening for plaintiff lawyers, litigation consulting and emergency medicine expert reports for plaintiff and defence counsel in Canada and the United States.';
 page('/','Medical Malpractice Consulting for Lawyers | Dr. Charlotte Crosbie',homepageDescription,homepageBody,false);
 page('/services/','Medico-Legal Services for Counsel | Dr. Charlotte Crosbie','Compare medical malpractice screening, litigation consulting and formal emergency medicine expert opinions for law firms in Canada and the United States.',`
@@ -140,14 +139,14 @@ page('/services/'+s.slug+'/',s.meta+' | Dr. Charlotte Crosbie',s.short,`
 <section class="intro"><div class="wrap">${eyebrow('<a href="/services/">All services</a>')}<h1>${s.title}</h1><p>${s.intro}</p><div class="service-email">${contact(s.id)}</div></div></section>
 <div class="wrap body-grid"><article class="prose">${s.sections.map(([t,p])=>`<h2>${t}</h2><p>${p}</p>`).join('')}
 <div class="example"><small>${s.note[0]}</small><p>${s.note[1]}</p><a class="section-link" href="${s.note[3]}">${s.note[2]}</a></div></article>
-<aside><div class="symbol">${icons[i]}</div><h2>At a glance</h2><h3>Who it’s for</h3><p>${s.who}</p>${s.id==='expert'?`<h3>Clinical practice</h3><p>${practice.clinicalPractice} <a href="/about/" class="inline">View qualifications</a></p>`:''}<h3>First inquiry</h3><p>${s.request}</p><h3>Fees</h3><p>Billed hourly. Ask for an estimate in your first inquiry.</p><div class="aside-links"><a href="/contact/?service=cv" class="section-link">Request CV and fees</a></div></aside></div>
+<aside><div class="symbol">${icons[i]}</div><h2>At a glance</h2><h3>Who it’s for</h3><p>${s.who}</p>${s.id==='expert'?`<h3>Clinical practice</h3><p>${practice.clinicalPractice} <a href="/about/" class="inline">View qualifications</a></p>`:''}<h3>First inquiry</h3><p>${s.request}</p><h3>Fees</h3><p>Billed hourly. Ask for an estimate in your first inquiry.</p></aside></div>
 <section class="wash"><div class="wrap duo"><div class="related"><h2>Related questions</h2><a href="/faq/" class="section-link">All frequently asked questions</a></div><div>${acc(s.faq.map(n=>questions[n]),s.id)}</div></div></section>`);
 }
 page('/about/','Dr. Charlotte Crosbie | Emergency Physician and Medico-Legal Consultant','Meet Dr. Crosbie, a Canadian-trained emergency physician, educator and non-practising lawyer consulting on medical malpractice files.',`
 <section class="wash"><div class="wrap split about">${portrait('(max-width: 760px) 88vw, 32vw','class="portrait" fetchpriority="high" ')}<div>${eyebrow('Professional profile')}<h1>Dr. Charlotte Crosbie</h1><p class="degrees">JD, MHA, MD, FRCPC, FAAEM</p>
 <p>${practice.clinicalPractice} She treats adults and children.</p>
 <p>A non-practising lawyer, Dr. Crosbie founded and runs her medico-legal practice. She has advised counsel on medical malpractice files since 2021. ${practice.consultingArea}</p>
-<div class="actions"><a class="btn" href="${profilePDF}" download>Download profile (PDF)</a><a class="textlink" href="/contact/?service=cv">Request CV and fees</a></div></div></div></section>
+</div></div></section>
 <div class="wrap body-grid"><article class="prose"><h2>From law to emergency medicine</h2>
 <p>Dr. Crosbie earned her Juris Doctor from Dalhousie University’s Schulich School of Law in Halifax in 2011, alongside a Master of Health Administration. She studied health law and medical malpractice and received the George O. Forsyth Essay Prize for Excellence in Legal Research and Writing and the Alistair Fraser Scholarship in Law.</p>
 <p>She articled with Stewart McKelvey in Halifax from 2011 to 2012 and was called to the Nova Scotia Bar in 2012.</p>
@@ -172,7 +171,7 @@ page('/faq/','Frequently Asked Questions for Lawyers | Dr. Charlotte Crosbie','A
 <ul class="faq-topics" aria-label="FAQ topics" role="list">${faqSections.map(([id,,short])=>`<li><a class="section-link" href="#${id}">${short}</a></li>`).join('')}</ul>
 </div></section>
 ${faqSections.map(([id,label,,nums])=>`<section class="wrap duo faq-group" aria-labelledby="${id}"><h2 tabindex="-1" id="${id}"><span>${label}</span></h2><div>${acc(nums.map(n=>questions[n]),'',true)}</div></section>`).join('')}`);
-page('/contact/','Contact Dr. Crosbie | Medico-Legal Inquiries for Lawyers','Contact Dr. Charlotte Crosbie, emergency physician and medico-legal consultant, about a file, availability, a CV or fees. Replies '+practice.response+'.',`
+page('/contact/','Contact Dr. Crosbie | Medico-Legal Inquiries for Lawyers','Contact Dr. Charlotte Crosbie, emergency physician and medico-legal consultant, about a file, availability or fees. Replies '+practice.response+'.',`
 <section class="contact-hero">
 <div class="wrap reach">
   <div class="contact-intro">

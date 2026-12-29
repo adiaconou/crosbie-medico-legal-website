@@ -1,5 +1,11 @@
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
+// Retain the existing editor keys for the fee question and the text after
+// its contact link. Both are shared with the expert reports page.
+const preservedKeys=new Map([
+  ['summary:How are fees charged?', '0fbeaa7ffd1503511c'],
+  ['p:to request an estimate.', 'f648eb7220471f0f6a']
+])
 const files={}, pages={}
 for(const path of fs.readdirSync('dist',{recursive:true})){
   if(/^(server|\.openai)\//.test(path)||!fs.statSync('dist/'+path).isFile())continue
@@ -12,7 +18,8 @@ for(const path of fs.readdirSync('dist',{recursive:true})){
       if(skip||/byline|privacy-note|delivery-|preview-label|group-label|contact-response/.test(attrs)||/<(button|input|select)\b/.test(inner))return block
       return block.replace(/>[^<>]+</g,chunk=>chunk.replace(/^>(\s*)(.*?)(\s*)<$/s,(all,left,value,right)=>{
         if(!/[\p{L}\p{N}]/u.test(value)||/@/.test(value))return all
-        const hash=createHash('sha256').update(tag+':'+value).digest('hex').slice(0,18)
+        const field=tag+':'+value
+        const hash=preservedKeys.get(field)??createHash('sha256').update(field).digest('hex').slice(0,18)
         const key=hash+'-'+(counts[hash]=(counts[hash]||0)+1)
         keys.push(key)
         return '>'+left+'<!--copy:'+key+'-->'+value+'<!--endcopy-->'+right+'<'

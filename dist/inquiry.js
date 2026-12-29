@@ -24,15 +24,10 @@ export const drafts = {
     label: 'Expert report or testimony',
     subject: 'Emergency medicine expert inquiry',
     request: 'Could we discuss your availability to provide an independent emergency medicine opinion?'
-  },
-  cv: {
-    label: 'CV and fee estimate',
-    subject: 'CV and fees',
-    request: 'Could you please send me your current CV and information about your fees for medico-legal work?'
   }
 };
 // The order of the service menu. The most common requests come first.
-export const serviceOrder = ['screening','consulting','expert','cv','intro','other'];
+export const serviceOrder = ['screening','consulting','expert','intro','other'];
 export function inquiryType(value) {
   return Object.hasOwn(drafts,value) ? value : 'other';
 }

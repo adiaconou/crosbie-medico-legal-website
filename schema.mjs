@@ -11,7 +11,7 @@ const credential=(name,credentialCategory,recognizedBy)=>
 
 const practiceNode={
   '@type':'ProfessionalService','@id':id('practice'),name:'Crosbie Medico-Legal Consulting',url:site+'/',
-  email:practice.email,logo:site+'/assets/brand/touch-icon.png',image:site+'/assets/social-card.png',
+  email:practice.email,logo:site+'/assets/brand/touch-icon.png?v=mdjd',image:site+'/assets/social-card.png?v=mdjd',
   description:'Medical malpractice case screening, litigation consulting and emergency medicine expert reports for law firms in Canada and the United States.',
   areaServed,founder:{'@id':id('charlotte')},
   knowsAbout:['Medical malpractice','Emergency medicine','Standard of care','Causation','Expert witness testimony']

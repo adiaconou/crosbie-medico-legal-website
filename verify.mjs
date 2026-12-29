@@ -9,14 +9,14 @@ for(const file of list){
  const title=page.match(/<title>(.+?)<\/title>/)[1];
  assert(!titles.has(title));titles.add(title);
  assert.equal(page.match(/<h1>/g)?.length,1,file);
- const logos=[...page.matchAll(/<a class="brand" href="\/" aria-label="Crosbie Medico-Legal home">([\s\S]*?)<\/a>/g)];
+ const logos=[...page.matchAll(/<a class="brand" href="\/" aria-label="Crosbie MD·JD Medico-Legal home">([\s\S]*?)<\/a>/g)];
  assert.equal(logos.length,2,file);
  for(const [,logo] of logos){
-  assert(logo.includes('class="brand-light" src="/assets/brand/Crosbie-Horizontal.svg"'),file);
-  assert(logo.includes('class="brand-dark" src="/assets/brand/Crosbie-Horizontal-Dark.svg"'),file);
+  assert(logo.includes('class="brand-light" src="/assets/brand/Crosbie-Horizontal.svg?v=mdjd"'),file);
+  assert(logo.includes('class="brand-dark" src="/assets/brand/Crosbie-Horizontal-Dark.svg?v=mdjd"'),file);
  }
- assert(page.includes('class="print-brand" src="/assets/brand/Crosbie-Stacked.svg"'),file);
- assert(page.includes('href="/assets/mark.svg?v=cc"'),file);
+ assert(page.includes('class="print-brand" src="/assets/brand/Crosbie-Stacked.svg?v=mdjd"'),file);
+ assert(page.includes('href="/assets/mark.svg?v=mdjd"'),file);
  assert(page.includes('id="theme-switch"') && !/auto-theme|Use device theme/.test(page),file);
  const footer=page.split('<footer>')[1].split('</footer>')[0];
  const links=footer.split('class="footlinks"')[1].split('</div>')[0];
@@ -52,8 +52,8 @@ const routing = new Map([
 for(const [slug,service] of routing){
   const file=fs.readFileSync('dist/services/'+slug+'/index.html','utf8');
   const links=[...file.matchAll(/href="(\/contact\/[^"]*)"/g)].map(m=>m[1]);
-  assert(links.length>=4,slug);
-  for(const path of links)assert([service,'cv'].includes(new URL(path,'https://example.org').searchParams.get('service')),slug+' '+path);
+  assert(links.length>=3,slug);
+  for(const path of links)assert.equal(service,new URL(path,'https://example.org').searchParams.get('service'),slug+' '+path);
   assert(file.match(/class="btn top-btn"[^>]+href="([^"]+)"/)[1].endsWith('?service='+service));
 }
 const contact=fs.readFileSync('dist/contact/index.html','utf8');
@@ -66,7 +66,7 @@ for(const file of list.filter(f=>!f.includes('book-online')&&!f.includes('servic
  if(file==='contact/index.html')assert(src.includes('href="/contact/" aria-current="page"'));
  else assert(src.includes('class="btn top-btn"'));
 }
-console.log('Verified service-aware header, body and footer routes, six inquiry types, address and copy controls.');
+console.log('Verified service-aware header, body and footer routes, five inquiry types, address and copy controls.');
 
 import {practice,questions} from './content.mjs';
 const read=path=>fs.readFileSync('dist/'+path,'utf8');
@@ -99,16 +99,16 @@ assert(!rootHome.includes('noindex') && rootHome.includes('href="/concept.css?v=
 for(const [,url] of read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g))assert(url.startsWith('https://www.crosbiemedicolegal.com/'),url);
 assert(rootHome.includes('<link rel="canonical" href="https://www.crosbiemedicolegal.com/">'));
 for(const file of list)assert(!read(file).includes('chatgpt.site'),file);
-assert(rootHome.includes('<meta property="og:image" content="https://www.crosbiemedicolegal.com/assets/social-card.png">') && rootHome.includes('content="summary_large_image"'));
+assert(rootHome.includes('<meta property="og:image" content="https://www.crosbiemedicolegal.com/assets/social-card.png?v=mdjd">') && rootHome.includes('content="summary_large_image"'));
 assert(fs.existsSync('dist/assets/social-card.png') && !fs.existsSync('dist/assets/practice.webp'));
-for(const pdf of ['charlotte-crosbie-profile.pdf','case-review-checklist.pdf']){
+for(const pdf of ['case-review-checklist.pdf']){
  const bytes=fs.readFileSync('dist/assets/'+pdf,'latin1');
  assert(!bytes.includes('chatgpt.site') && bytes.includes('(https://www.crosbiemedicolegal.com/)'),pdf);
  assert.equal(bytes.match(/\/Type\s*\/Page\b/g)?.length,1,pdf);
 }
 assert(rootHome.includes('© <span data-year>'));
 const mainHome=rootHome.split('<main id="main">')[1].split('</main>')[0];
-for (const target of ['/faq/','/services/','/about/','/contact/?service=cv']){
+for (const target of ['/faq/','/services/','/about/']){
  assert(mainHome.includes('href="'+target+'"'),target);
 }
 
@@ -140,10 +140,9 @@ assert(new Set([...summary.matchAll(/class="service-title">(<svg.*?<\/svg>)/g)].
 for(const [,svg] of summary.matchAll(/class="service-title">(<svg.*?<\/svg>)/g))assert(read('services/index.html').includes(svg));
 const topicLinks=read('faq/index.html').split('class="faq-topics"')[1].split('</ul>')[0];
 assert.equal((topicLinks.match(/href="#/g)||[]).length,4);
-for(const path of ['index.html','about/index.html']){
- const links=[...read(path).matchAll(/<a ([^>]*?\.pdf"[^>]*)>Download /g)];
- assert(links.length>0);
- for(const [,attrs] of links)assert(attrs.includes(' download'));
+assert(!fs.existsSync('dist/assets/charlotte-crosbie-profile.pdf'));
+for(const path of [...list,'inquiry.js']){
+ assert(!/charlotte-crosbie-profile|download profile|service=cv|value="cv"|request CV|CV and fee/i.test(read(path)),path);
 }
 assert(read('about/index.html').includes(practice.consultingArea));
 const newFile=concept.split('id="new-file-heading"')[1].split('</section>')[0];
@@ -169,7 +168,7 @@ for(const {name,role,excerpt,text} of originals){
 }
 assert(concept.includes('id="comment-reader"'));
 console.log('Verified three original testimonials, author assignments and verbatim excerpts.');
-for(const href of ['/about/','/assets/charlotte-crosbie-profile.pdf','/contact/?service=cv'])assert(qualifications.includes('href="'+href+'"'),href);
+for(const href of ['/about/'])assert(qualifications.includes('href="'+href+'"'),href);
 const hero=mainHome.split('</section>')[0];
 assert(!hero.includes('Seattle') && hero.includes('non-practising lawyer') && hero.includes('Canada and the United States'));
 assert(qualifications.includes(practice.clinicalPractice) && qualifications.includes('American Academy of Emergency Medicine'));
@@ -205,7 +204,7 @@ for (const path of ['mark.svg',...['Emblem-Dark','Horizontal','Horizontal-Dark',
  const paths=pathsOf(read('assets/'+path));
  assert.deepEqual(paths.slice(0,emblemPaths.length),emblemPaths,path);
 }
-assert(read('assets/mark.svg').includes('#initials-and-serpent{fill:#FCF8EC}'));
+assert(read('assets/mark.svg').includes('#initials-and-serpent{fill:#E6BE74}'));
 console.log('Verified matching emblem geometry across the brand set and browser icon.');
 
 // Follow fragment links including FAQ answers. Exclude the two old contact redirects.
@@ -213,13 +212,13 @@ const pageList=list.filter(file=>!file.includes('book-online')&&!file.includes('
 let fragments=0;
 for(const file of pageList){
  const source=read(file);
- assert(source.includes('href="/" aria-label="Crosbie Medico-Legal home"'));
+ assert(source.includes('href="/" aria-label="Crosbie MD·JD Medico-Legal home"'));
  assert(!/href="\/homepage-preview/.test(source));
  for(const [,href] of source.matchAll(/href="([/#][^"]*)"/g)){
   const url=new URL(href,'https://example.org/'+file);
   if(url.searchParams.has('service')){
     assert.equal(url.pathname,'/contact/');
-    assert(['cv','other','intro',...routing.values()].includes(url.searchParams.get('service')));
+    assert(['other','intro',...routing.values()].includes(url.searchParams.get('service')));
   }
   if(!url.hash)continue;
   const target=url.pathname.slice(1)+(url.pathname.endsWith('/')?'index.html':'');
@@ -230,7 +229,7 @@ for(const file of pageList){
 console.log('Checked',fragments,'fragment links, all home links and inquiry selections.');
 
 import {composeInquiry, drafts, serviceOrder, emailDraft, inquiryType} from './dist/inquiry.js';
-const addresses=['other','intro','screening','consulting','expert','cv'];
+const addresses=['other','intro','screening','consulting','expert'];
 assert.deepEqual(Object.keys(drafts),addresses);
 assert.deepEqual([...serviceOrder].sort(),[...addresses].sort());
 function readEmail(href){
@@ -265,8 +264,7 @@ assert.equal(full,['Dear Dr. Crosbie,',drafts.screening.request,'Emergency depar
  'Jane Smith\nSmith LLP\n604 555 0100'].join('\n\n'));
 assert(drafts.intro.request.includes('medico-legal practice') && drafts.intro.request.includes('brief call'));
 assert(contact.includes('id="draft"') && contact.includes('autocomplete="email"'));
-assert(drafts.cv.request.includes('CV') && drafts.cv.request.includes('fees'));
-const cvOnly={message:drafts.cv.request};
+assert.equal(inquiryType('cv'),'other');
 const byPage=new Map([...routing.entries()].map(([slug,service])=>['services/'+slug+'/index.html',service]));
 let draftsChecked=0;
 for(const file of pageList){
@@ -301,11 +299,11 @@ for(const file of pageList){
 assert(read('site.js').includes("form.addEventListener('submit'"));
 assert(read('site.js').includes('dialog.showModal()'));
 assert(!fs.existsSync('dist/sizes.html'));
-console.log('Verified',draftsChecked,'contextual inquiry links, six services, the name and file detail fields and safe fallback for unknown links.');
+console.log('Verified',draftsChecked,'contextual inquiry links, five inquiry types, the name and file detail fields and safe fallback for unknown links.');
 assert(read('services/case-screening/index.html').includes(practice.findings));
 assert(read('faq/index.html').includes(practice.handling));
 for(const file of ['concept.js'])assert(!/fetch|XMLHttpRequest|sendBeacon|WebSocket/.test(read(file)));
-console.log('Checked CV and privacy wording and confirmed questions stay local.');
+console.log('Checked privacy wording and confirmed questions stay local.');
 // Accuracy checks against the original /about, /services and /faq and approved updates.
 const about=read('about/index.html');
 for(const term of ['Schulich School of Law','George O. Forsyth Essay Prize for Excellence in Legal Research and Writing','Alistair Fraser Scholarship in Law','Stewart McKelvey in Halifax from 2011 to 2012','Vancouver General Hospital','June 2021','grand rounds','University of Washington School of Medicine','Society for Academic Emergency Medicine Award for Excellence in Emergency Medicine','Canadian Medical Protective Association','CMAJ Open','quaternary care','advised counsel on medical malpractice files since 2021'])assert(about.includes(term),term);
@@ -318,7 +316,6 @@ for(const [topic,answer] of [['billing',practice.screeningBilling],['records',pr
 for(const slug of ['index.html','services/index.html','services/emergency-medicine-expert-reports/index.html','contact/index.html','inquiry.js','about/index.html','faq/index.html']){
  assert(!/previously served|has also served|fee schedule|review of another|review another expert|value="review"|cancellation terms|provides her CV|illustrative question/i.test(read(slug)),slug);
 }
-assert(!/fee schedule/.test(cvOnly.message));
 assert.equal((read('faq/index.html').match(/<details /g)||[]).length,questions.length);
 assert(read('services/case-screening/index.html').includes('consult a specialist colleague informally'));
 assert(read('services/litigation-consulting/index.html').includes('She does not draft legal documents.'));

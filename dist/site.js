@@ -1,4 +1,4 @@
-import {composeInquiry, inquiryType, emailDraft, canDeliver, submitInquiry} from './inquiry.js?v=review2';
+import {composeInquiry, inquiryType, emailDraft, canDeliver, submitInquiry} from './inquiry.js?v=mdjd';
 
 const byId = id => document.getElementById(id);
 const menu = document.querySelector('.menu');

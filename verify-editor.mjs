@@ -118,12 +118,16 @@ const write=async(path,version,changes,action='publish')=>{
   return r.version
 }
 const read=async path=>(await request(path)).text()
-let rev=await write(faqPath,'',oldFee)
+// Simulate saved copy from before the profile link was retired.
+store.set('copy/v1/faq/page.json',{etag:'1',json:()=>({live:{...oldFee},draft:null})})
+let rev='1'
+assert.equal((await request('/assets/charlotte-crosbie-profile.pdf')).status,404)
 for(const route of ['/faq/',feeService]){
   const html=await read(route)
   assert(html.includes('Test fee question?'))
-  assert(html.includes('to request details.</p>'))
-  assert(!html.includes('profile.pdf"></a>'))
+  assert(html.includes('Original hourly rate.'))
+  assert(html.includes('to request details.\u00a0</p>'))
+  assert(!/profile\.pdf|service=cv/.test(html))
 }
 const form=await (await request(faqPath,env.COPY_EDITOR)).text()
 const fields=[...form.matchAll(/<details id="[\w-]+"><summary><span data-edit-key="([^"]+)">.*?<\/summary><p><span data-edit-key="([^"]+)">/gs)]

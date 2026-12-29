@@ -27,7 +27,7 @@ html:has(dialog[open]){scrollbar-gutter:stable}
 header{position:sticky;top:0;z-index:5;background:var(--base);border-bottom:1px solid var(--line)}
 .mast,.brand,nav,.actions,.btn,.eyebrow,.footmain,.footlinks,.footfine,.callout .wrap{display:flex;align-items:center}
 .mast{height:clamp(88px,7vw,107px);justify-content:space-between;gap:1.5rem}
-.brand{width:clamp(11.5rem,14vw,13rem);min-width:0;min-height:44px}
+.brand{width:clamp(14rem,18vw,16.5rem);min-width:0;min-height:44px}
 .brand img{width:100%;height:auto}
 .brand-dark,[data-theme=dark] .brand-light,.print-brand{display:none}
 [data-theme=dark] .brand-dark{display:block}
@@ -167,7 +167,7 @@ form .actions{margin-top:1.5rem}
 .wrap{width:89%} .hero .wrap{min-height:510px}.hero:before{background:linear-gradient(90deg,#faf8f2 0%,rgba(250,248,242,.87) 32%,rgba(250,248,242,.6) 44%,transparent 59%)}
 .hero p{max-width:43vw}
 .footmain{row-gap:2rem}.footlinks{order:1;flex-basis:100%}
-.mast .brand{width:10.75rem}
+.mast .brand{width:13rem}
 nav{gap:1.65rem}.mast{gap:1.2rem}
 .split,.duo,.body-grid{gap:5.5%}}
 @media(max-width:970px){
@@ -193,7 +193,7 @@ nav a:after{display:none}nav a[aria-current]{color:var(--ink);font-weight:700}
 }
 @media(max-width:760px){
 .wrap{width:88%}
-.mast{height:75px;gap:.85rem}.mast .brand{width:9.65rem}
+.mast{height:75px;gap:.85rem}.mast .brand{width:12rem}
 .menu{margin-right:-.45rem}.top-btn{font-size:.875rem;min-height:42px;padding:.7rem .9rem}
 .hero{background:#faf7f0}
 .hero .wrap{min-height:0;padding:3.2rem 0 clamp(15.5rem,58vw,23rem)}
@@ -221,7 +221,7 @@ h1{font-size:clamp(2.3rem,9vw,3.6rem)}h2{font-size:2.3rem}
 .callout .wrap{align-items:start;flex-direction:column;gap:1.45rem;padding-block:2.8rem}
 footer .wrap{width:clamp(88%,18rem,92%);max-width:30rem}
 .footmain{flex-direction:column;gap:.5rem;padding-block:1.75rem .85rem}
-.footmain .brand{width:10.5rem;margin-bottom:.25rem}
+.footmain .brand{width:13.5rem;margin-bottom:.25rem}
 .footlinks{flex-basis:auto;width:100%;justify-content:space-between;gap:.25rem .45rem;font-size:clamp(.875rem,4.15vw,1rem)}
 .footfine{gap:.25rem .7rem;padding-block:.45rem calc(.65rem + env(safe-area-inset-bottom,0px))}
 .faq-group{padding-block:1.6rem;gap:1.2rem}.faq-intro+.faq-group{padding-top:2.6rem}.faq-group:has(+.callout){padding-bottom:3.1rem}
