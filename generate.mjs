@@ -2,7 +2,7 @@ import {inquiryPanel,endpoint} from './inquiry-panel.mjs';
 import {conceptPage} from './concept.mjs';
 import {structuredData} from './schema.mjs';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
-import {services,questions,groups,practice,site,links} from './content.mjs';
+import {services,questions,practice,site,links} from './content.mjs';
 const email=practice.email;
 const base=site;
 const {ubc,pubmed:pub}=links;
@@ -181,9 +181,6 @@ page('/contact/','Contact Dr. Crosbie | Medico-Legal Inquiries for Lawyers','Con
   </div>
   <div class="contact-side">
     <figure class="contact-photo">${portrait('(max-width: 760px) 5.2rem, 30vw')}</figure>
-    <div class="contact-prep"><h2>${groups[0][0]}</h2>
-      <div class="reach-links"><a class="section-link" href="/faq/#timing">Review timing</a><a class="section-link" href="/faq/#records-location">Sharing records</a></div>
-    </div>
   </div>
   <div class="correspondence" id="contact">
     ${panel(false)}

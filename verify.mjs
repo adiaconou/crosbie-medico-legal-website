@@ -80,8 +80,11 @@ for(const file of ['index.html','contact/index.html','faq/index.html']){
 }
 assert(read('faq/index.html').includes(practice.fees));
 for(const slug of routing.keys())assert(read('services/'+slug+'/index.html').includes('Billed hourly'),slug);
-assert(contact.includes('href="/faq/#timing"') && read('faq/index.html').includes(practice.review));
-assert(contact.includes('href="/faq/#records-location"'));
+assert(read('faq/index.html').includes(practice.review));
+const contactSide=contact.split('<div class="contact-side">')[1].split('<div class="correspondence"')[0];
+assert.match(contactSide,/<figure class="contact-photo">[\s\S]*?<img /);
+assert.doesNotMatch(contactSide,/<a\b|<h2\b|contact-prep|reach-links/);
+assert.doesNotMatch(contact,/href="\/faq\/#(?:timing|records-location)"/);
 assert.equal((contact.match(/<form /g)||[]).length,1);
 assert(contact.includes('type="email"') && contact.includes('id="message"'));
 assert(contact.includes('id="privacy-note"') && contact.includes('id="send-inquiry"'));
